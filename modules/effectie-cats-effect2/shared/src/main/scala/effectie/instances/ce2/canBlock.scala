@@ -6,13 +6,16 @@ import effectie.core.CanBlock
 /** @author Kevin Lee
   * @since 2023-01-01
   */
-trait canBlock {
-  implicit def canBlockIo(implicit blocker: Blocker, contextShift: ContextShift[IO]): CanBlock[IO] =
-    new CanBlockF(blocker)
+object canBlock {
 
-  private final class CanBlockF(blocker: Blocker)(implicit contextShift: ContextShift[IO]) extends CanBlock[IO] {
-    override def blockingOf[A](a: => A): IO[A] =
+  /** It uses `Blocker.delay`. It runs `a` on the `Blocker`'s thread pool,
+    * and then it goes back to the thread pool of the `ContextShift[IO]`.
+    */
+  implicit def ioCanBlock(implicit blocker: Blocker, contextShift: ContextShift[IO]): CanBlock[IO] =
+    new CanBlockIo(blocker)
+
+  private final class CanBlockIo(blocker: Blocker)(implicit contextShift: ContextShift[IO]) extends CanBlock[IO] {
+    @inline override final def blockingOf[A](a: => A): IO[A] =
       blocker.delay[IO, A](a)
   }
 }
-object canBlock extends canBlock

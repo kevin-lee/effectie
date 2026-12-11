@@ -607,23 +607,24 @@ object FxSpec extends Properties {
       }
 
       @SuppressWarnings(Array("org.wartremover.warts.ToString"))
-      def testCanCatch_IO_catchNonFatalThrowableShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanCatch_IO_catchNonFatalThrowableShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].catchNonFatalThrowable(fa).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: SomeControlThrowable =>
-            ex.getMessage ==== fatalExpcetion.getMessage
+          try {
+            val actual = Fx[IO].catchNonFatalThrowable(fa).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: SomeControlThrowable =>
+              ex.getMessage ==== fatalExpcetion.getMessage
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanCatch_IO_catchNonFatalThrowableShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -680,23 +681,24 @@ object FxSpec extends Properties {
       }
 
       @SuppressWarnings(Array("org.wartremover.warts.ToString"))
-      def testCanCatch_IO_catchNonFatalEitherShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanCatch_IO_catchNonFatalEitherShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].catchNonFatalEither(fa)(SomeError.someThrowable).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: SomeControlThrowable =>
-            ex.getMessage ==== fatalExpcetion.getMessage
+          try {
+            val actual = Fx[IO].catchNonFatalEither(fa)(SomeError.someThrowable).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: SomeControlThrowable =>
+              ex.getMessage ==== fatalExpcetion.getMessage
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanCatch_IO_catchNonFatalEitherShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -728,23 +730,24 @@ object FxSpec extends Properties {
       }
 
       @SuppressWarnings(Array("org.wartremover.warts.ToString"))
-      def testCanCatch_IO_catchNonFatalEitherTShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanCatch_IO_catchNonFatalEitherTShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
 
-        try {
-          val actual = Fx[IO].catchNonFatalEitherT(fa)(SomeError.someThrowable).value.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: SomeControlThrowable =>
-            ex.getMessage ==== fatalExpcetion.getMessage
+          try {
+            val actual = Fx[IO].catchNonFatalEitherT(fa)(SomeError.someThrowable).value.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: SomeControlThrowable =>
+              ex.getMessage ==== fatalExpcetion.getMessage
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanCatch_IO_catchNonFatalEitherTShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -783,23 +786,24 @@ object FxSpec extends Properties {
         actual.completeAs(expected)
       }
 
-      def testCanHandleError_IO_handleNonFatalWithShouldNotHandleFatalWith: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleNonFatalWithShouldNotHandleFatalWith: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].handleNonFatalWith(fa)(_ => IO.pure(123)).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual = Fx[IO].handleNonFatalWith(fa)(_ => IO.pure(123)).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleNonFatalWithShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -825,23 +829,24 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleNonFatalWithEitherShouldNotHandleFatalWith: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleNonFatalWithEitherShouldNotHandleFatalWith: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].handleNonFatalWith(fa)(_ => IO.pure(123.asRight[SomeError])).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: SomeControlThrowable =>
-            ex.getMessage ==== fatalExpcetion.getMessage
+          try {
+            val actual = Fx[IO].handleNonFatalWith(fa)(_ => IO.pure(123.asRight[SomeError])).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: SomeControlThrowable =>
+              ex.getMessage ==== fatalExpcetion.getMessage
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleNonFatalWithEitherShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -878,26 +883,27 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleEitherNonFatalWithShouldNotHandleFatalWith: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleEitherNonFatalWithShouldNotHandleFatalWith: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
 
-        try {
-          val actual =
-            Fx[IO]
-              .handleEitherNonFatalWith(fa)(err => IO.pure(SomeError.someThrowable(err).asLeft[Int]))
-              .unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual =
+              Fx[IO]
+                .handleEitherNonFatalWith(fa)(err => IO.pure(SomeError.someThrowable(err).asLeft[Int]))
+                .unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleEitherNonFatalWithShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -937,27 +943,28 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleEitherTNonFatalWithShouldNotHandleFatalWith: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleEitherTNonFatalWithShouldNotHandleFatalWith: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
 
-        try {
-          val actual =
-            Fx[IO]
-              .handleEitherTNonFatalWith(fa)(err => IO.pure(SomeError.someThrowable(err).asLeft[Int]))
-              .value
-              .unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual =
+              Fx[IO]
+                .handleEitherTNonFatalWith(fa)(err => IO.pure(SomeError.someThrowable(err).asLeft[Int]))
+                .value
+                .unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleEitherTNonFatalWithShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -995,23 +1002,24 @@ object FxSpec extends Properties {
         actual.completeAs(expected)
       }
 
-      def testCanHandleError_IO_handleNonFatalShouldNotHandleFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleNonFatalShouldNotHandleFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Int](throwThrowable[Int](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].handleNonFatal(fa)(_ => 123).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual = Fx[IO].handleNonFatal(fa)(_ => 123).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1035,23 +1043,24 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleNonFatalEitherShouldNotHandleFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleNonFatalEitherShouldNotHandleFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
 
-        try {
-          val actual = Fx[IO].handleNonFatal(fa)(_ => 123.asRight[SomeError]).unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual = Fx[IO].handleNonFatal(fa)(_ => 123.asRight[SomeError]).unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleNonFatalEitherShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1087,26 +1096,27 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleEitherNonFatalShouldNotHandleFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleEitherNonFatalShouldNotHandleFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa             = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion))
 
-        try {
-          val actual =
-            Fx[IO]
-              .handleEitherNonFatal(fa)(err => SomeError.someThrowable(err).asLeft[Int])
-              .unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual =
+              Fx[IO]
+                .handleEitherNonFatal(fa)(err => SomeError.someThrowable(err).asLeft[Int])
+                .unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleEitherNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1144,27 +1154,28 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanHandleError_IO_handleEitherTNonFatalShouldNotHandleFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanHandleError_IO_handleEitherTNonFatalShouldNotHandleFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val fatalExpcetion = SomeControlThrowable("Something's wrong")
-        val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
+          val fatalExpcetion = SomeControlThrowable("Something's wrong")
+          val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](fatalExpcetion)))
 
-        try {
-          val actual =
-            Fx[IO]
-              .handleEitherTNonFatal(fa)(err => SomeError.someThrowable(err).asLeft[Int])
-              .value
-              .unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== fatalExpcetion
+          try {
+            val actual =
+              Fx[IO]
+                .handleEitherTNonFatal(fa)(err => SomeError.someThrowable(err).asLeft[Int])
+                .value
+                .unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== fatalExpcetion
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanHandleError_IO_handleEitherTNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1204,24 +1215,25 @@ object FxSpec extends Properties {
         actual.completeAs(expected)
       }
 
-      def testCanRecover_IO_recoverFromNonFatalWithShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverFromNonFatalWithShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa                = run[IO, Int](throwThrowable[Int](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa                = run[IO, Int](throwThrowable[Int](expectedException))
 
-        val io = Fx[IO].recoverFromNonFatalWith(fa) { case NonFatal(`expectedException`) => IO.pure(123) }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
+          val io = Fx[IO].recoverFromNonFatalWith(fa) { case NonFatal(`expectedException`) => IO.pure(123) }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanRecover_IO_recoverFromNonFatalWithShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1254,26 +1266,27 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanRecover_IO_recoverFromNonFatalWithEitherShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverFromNonFatalWithEitherShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
 
-        val io = Fx[IO].recoverFromNonFatalWith(fa) {
-          case NonFatal(`expectedException`) => IO.pure(123.asRight[SomeError])
+          val io = Fx[IO].recoverFromNonFatalWith(fa) {
+            case NonFatal(`expectedException`) => IO.pure(123.asRight[SomeError])
+          }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
+
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
-
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
-        }
-
-      }
 
       def testCanRecover_IO_recoverFromNonFatalWithEitherShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -1320,26 +1333,27 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanRecover_IO_recoverEitherFromNonFatalWithShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverEitherFromNonFatalWithShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
 
-        val io = Fx[IO].recoverEitherFromNonFatalWith(fa) {
-          case err => IO.pure(SomeError.someThrowable(err).asLeft[Int])
+          val io = Fx[IO].recoverEitherFromNonFatalWith(fa) {
+            case err => IO.pure(SomeError.someThrowable(err).asLeft[Int])
+          }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
+
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
-
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
-        }
-
-      }
 
       def testCanRecover_IO_recoverEitherFromNonFatalWithShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -1391,26 +1405,27 @@ object FxSpec extends Properties {
           actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
         }
 
-      def testCanRecover_IO_recoverEitherTFromNonFatalWithShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverEitherTFromNonFatalWithShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException)))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException)))
 
-        val io = Fx[IO].recoverEitherTFromNonFatalWith(fa) {
-          case err => IO.pure(SomeError.someThrowable(err).asLeft[Int])
+          val io = Fx[IO].recoverEitherTFromNonFatalWith(fa) {
+            case err => IO.pure(SomeError.someThrowable(err).asLeft[Int])
+          }
+          try {
+            val actual = io.value.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
+
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-        try {
-          val actual = io.value.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
-
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
-        }
-
-      }
 
       def testCanRecover_IO_recoverEitherTFromNonFatalWithShouldReturnSuccessfulResult: Result =
         withIO { implicit ticker =>
@@ -1457,24 +1472,25 @@ object FxSpec extends Properties {
         actual.completeAs(expected)
       }
 
-      def testCanRecover_IO_recoverFromNonFatalShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverFromNonFatalShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa                = run[IO, Int](throwThrowable[Int](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa                = run[IO, Int](throwThrowable[Int](expectedException))
 
-        val io = Fx[IO].recoverFromNonFatal(fa) { case NonFatal(`expectedException`) => 123 }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
+          val io = Fx[IO].recoverFromNonFatal(fa) { case NonFatal(`expectedException`) => 123 }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanRecover_IO_recoverFromNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1500,24 +1516,25 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanRecover_IO_recoverFromNonFatalEitherShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverFromNonFatalEitherShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
 
-        val io = Fx[IO].recoverFromNonFatal(fa) { case NonFatal(`expectedException`) => 123.asRight[SomeError] }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
+          val io = Fx[IO].recoverFromNonFatal(fa) { case NonFatal(`expectedException`) => 123.asRight[SomeError] }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
         }
-
-      }
 
       def testCanRecover_IO_recoverFromNonFatalEitherShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1557,27 +1574,28 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanRecover_IO_recoverEitherFromNonFatalShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverEitherFromNonFatalShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException))
 
-        val io =
-          Fx[IO].recoverEitherFromNonFatal(fa) {
-            case err => SomeError.someThrowable(err).asLeft[Int]
+          val io =
+            Fx[IO].recoverEitherFromNonFatal(fa) {
+              case err => SomeError.someThrowable(err).asLeft[Int]
+            }
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
+
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
           }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
         }
-
-      }
 
       def testCanRecover_IO_recoverEitherFromNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1623,27 +1641,28 @@ object FxSpec extends Properties {
         actualFailedResult.completeAs(expectedFailedResult) and actualSuccessResult.completeAs(expectedSuccessResult)
       }
 
-      def testCanRecover_IO_recoverEitherTFromNonFatalShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testCanRecover_IO_recoverEitherTFromNonFatalShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException)))
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa = EitherT(run[IO, Either[SomeError, Int]](throwThrowable[Either[SomeError, Int]](expectedException)))
 
-        val io =
-          Fx[IO].recoverEitherTFromNonFatal(fa) {
-            case err => SomeError.someThrowable(err).asLeft[Int]
+          val io =
+            Fx[IO].recoverEitherTFromNonFatal(fa) {
+              case err => SomeError.someThrowable(err).asLeft[Int]
+            }
+          try {
+            val actual = io.value.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              ex ==== expectedException
+
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
           }
-        try {
-          val actual = io.value.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            ex ==== expectedException
 
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
         }
-
-      }
 
       def testCanRecover_IO_recoverEitherTFromNonFatalShouldReturnSuccessfulResult: Result = withIO { implicit ticker =>
 
@@ -1674,93 +1693,96 @@ object FxSpec extends Properties {
 
     object OnNonFatalSpec {
 
-      def testOnNonFatal_IO_onNonFatalWithShouldRecoverFromNonFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testOnNonFatal_IO_onNonFatalWithShouldRecoverFromNonFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = new RuntimeException("Something's wrong")
-        val fa                = run[IO, Int](throwThrowable[Int](expectedException))
-        val expected          = 123.some
-        var actual            = none[Int] // scalafix:ok DisableSyntax.var
+          val expectedException = new RuntimeException("Something's wrong")
+          val fa                = run[IO, Int](throwThrowable[Int](expectedException))
+          val expected          = 123.some
+          var actual            = none[Int] // scalafix:ok DisableSyntax.var
 
-        val result =
-          try {
-            val r = Fx[IO]
-              .onNonFatalWith(fa) {
-                case NonFatal(`expectedException`) =>
-                  IO.delay {
-                    actual = expected
-                  } *> IO.unit
-              }
-              .unsafeRunSync()
-            new AssertionError(s"Should have thrown an exception, but it was ${r.toString}.")
-          } catch {
-            case ex: Throwable =>
-              ex
-          }
+          val result =
+            try {
+              val r = Fx[IO]
+                .onNonFatalWith(fa) {
+                  case NonFatal(`expectedException`) =>
+                    IO.delay {
+                      actual = expected
+                    } *> IO.unit
+                }
+                .unsafeRunSync()
+              new AssertionError(s"Should have thrown an exception, but it was ${r.toString}.")
+            } catch {
+              case ex: Throwable =>
+                ex
+            }
 
-        Result.all(
-          List(
-            result ==== expectedException,
-            actual ==== expected,
+          Result.all(
+            List(
+              result ==== expectedException,
+              actual ==== expected,
+            )
           )
-        )
-      }
+        }
 
       @SuppressWarnings(Array("org.wartremover.warts.ToString"))
-      def testOnNonFatal_IO_onNonFatalWithShouldNotCatchFatal: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
+      def testOnNonFatal_IO_onNonFatalWithShouldNotCatchFatal: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
 
-        val expectedException = SomeControlThrowable("Something's wrong")
-        val fa                = run[IO, Int](throwThrowable[Int](expectedException))
-        var actual            = none[Int] // scalafix:ok DisableSyntax.var
+          val expectedException = SomeControlThrowable("Something's wrong")
+          val fa                = run[IO, Int](throwThrowable[Int](expectedException))
+          var actual            = none[Int] // scalafix:ok DisableSyntax.var
 
-        val io = Fx[IO].onNonFatalWith(fa) {
-          case NonFatal(`expectedException`) =>
-            IO.delay {
-              actual = 123.some
-              ()
-            } *> IO.unit
-        }
-        try {
-          val actual = io.unsafeRunSync()
-          Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
-        } catch {
-          case ex: ControlThrowable =>
-            Result.all(
-              List(
-                actual ==== none[Int],
-                ex ==== expectedException,
-              )
-            )
-
-          case ex: Throwable =>
-            Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
-        }
-
-      }
-
-      def testOnNonFatal_IO_onNonFatalWithShouldReturnSuccessfulResult: Result = testing.IoAppUtils.withNewRuntime { implicit rt =>
-
-        val expectedResult = 999
-        val fa             = run[IO, Int](expectedResult)
-
-        val expected = none[Int]
-        var actual   = none[Int] // scalafix:ok DisableSyntax.var
-
-        val result = Fx[IO]
-          .onNonFatalWith(fa) {
-            case NonFatal(_) =>
+          val io = Fx[IO].onNonFatalWith(fa) {
+            case NonFatal(`expectedException`) =>
               IO.delay {
                 actual = 123.some
+                ()
               } *> IO.unit
           }
-          .unsafeRunSync()
+          try {
+            val actual = io.unsafeRunSync()
+            Result.failure.log(s"The expected fatal exception was not thrown. actual: ${actual.toString}")
+          } catch {
+            case ex: ControlThrowable =>
+              Result.all(
+                List(
+                  actual ==== none[Int],
+                  ex ==== expectedException,
+                )
+              )
 
-        Result.all(
-          List(
-            result ==== expectedResult,
-            actual ==== expected,
+            case ex: Throwable =>
+              Result.failure.log(s"Unexpected Throwable: ${ex.toString}")
+          }
+
+        }
+
+      def testOnNonFatal_IO_onNonFatalWithShouldReturnSuccessfulResult: Result =
+        testing.IoAppUtils.withNewRuntime { implicit rt =>
+
+          val expectedResult = 999
+          val fa             = run[IO, Int](expectedResult)
+
+          val expected = none[Int]
+          var actual   = none[Int] // scalafix:ok DisableSyntax.var
+
+          val result = Fx[IO]
+            .onNonFatalWith(fa) {
+              case NonFatal(_) =>
+                IO.delay {
+                  actual = 123.some
+                } *> IO.unit
+            }
+            .unsafeRunSync()
+
+          Result.all(
+            List(
+              result ==== expectedResult,
+              actual ==== expected,
+            )
           )
-        )
-      }
+        }
 
     }
 
