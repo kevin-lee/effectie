@@ -7,7 +7,10 @@ import effectie.core.CanBlock
   * @since 2023-01-01
   */
 object canBlock {
-  implicit object canBlock extends CanBlock[Id] {
-    override def blockingOf[A](a: => A): Id[A] = a
+
+  /** `Id` has no thread pool, so it runs `a` at once on the current thread.
+    */
+  implicit object idCanBlock extends CanBlock[Id] {
+    @inline override final def blockingOf[A](a: => A): Id[A] = a
   }
 }
