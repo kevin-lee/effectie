@@ -47,19 +47,19 @@ object ProjectInfo {
 
     final val IncludeTest = "compile->compile;test->test"
 
-    val hedgehogLatestVersion = "0.13.1"
+    val hedgehogLatestVersion = "0.15.1"
 
     val MunitVersion = "0.7.29"
 
     val MunitCatsEffectVersion = "1.0.7"
 
-    val catsVersion = "2.12.0"
+    val catsVersion = "2.13.0"
 
     val catsEffect2Version       = "2.4.1"
-    val catsEffect2LatestVersion = "2.5.4"
+    val catsEffect2LatestVersion = "2.5.5"
 
-    val catsEffect3Version          = "3.7.0"
-    val catsEffect3ForNativeVersion = "3.7.0"
+    val catsEffect3Version          = "3.7.1"
+    val catsEffect3ForNativeVersion = "3.7.1"
 
     final val cats2_0_0Version       = "2.0.0"
     final val catsEffect2_0_0Version = "2.0.0"
@@ -67,7 +67,7 @@ object ProjectInfo {
     final val monixVersion3_3_0 = "3.3.0"
     final val monixVersion      = "3.4.1"
 
-    val ExtrasVersion = "0.53.0"
+    val ExtrasVersion = "0.57.0"
 
     val ScalaJsMacrotaskExecutorVersion = "1.1.1"
 
