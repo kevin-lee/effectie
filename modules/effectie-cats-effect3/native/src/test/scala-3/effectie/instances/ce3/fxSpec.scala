@@ -781,6 +781,8 @@ object FxSpec extends Properties {
           .handleNonFatalWith(fa) {
             case NonFatal(`expectedException`) =>
               IO.pure(expected)
+            case err =>
+              IO.raiseError(err)
           }
 
         actual.completeAs(expected)
@@ -997,6 +999,8 @@ object FxSpec extends Properties {
           .handleNonFatal(fa) {
             case NonFatal(`expectedException`) =>
               expected
+            case err =>
+              throw err // scalafix:ok DisableSyntax.throw
           }
 
         actual.completeAs(expected)

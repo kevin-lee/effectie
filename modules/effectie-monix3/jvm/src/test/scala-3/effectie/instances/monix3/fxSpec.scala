@@ -583,6 +583,8 @@ object FxSpec extends Properties {
           .handleNonFatalWith(fa) {
             case NonFatal(`expectedException`) =>
               Task.pure(expected)
+            case err =>
+              Task.raiseError(err)
           }
           .runSyncUnsafe()
 
@@ -793,6 +795,8 @@ object FxSpec extends Properties {
           .handleNonFatal(fa) {
             case NonFatal(`expectedException`) =>
               expected
+            case err =>
+              throw err // scalafix:ok DisableSyntax.throw
           }
           .runSyncUnsafe()
 

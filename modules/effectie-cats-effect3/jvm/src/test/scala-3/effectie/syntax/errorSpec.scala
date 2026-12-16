@@ -787,10 +787,14 @@ object CanHandleErrorSyntaxSpec {
       val actual            = fa.handleNonFatalWith {
         case NonFatal(`expectedException`) =>
           IO.pure(expected)
+        case err =>
+          IO.raiseError(err)
       }
       val actual2           = handleNonFatalWith(fa) {
         case NonFatal(`expectedException`) =>
           IO.pure(expected)
+        case err =>
+          IO.raiseError(err)
       }
 
       actual.completeAs(expected) and actual2.completeAs(expected)
@@ -1018,10 +1022,14 @@ object CanHandleErrorSyntaxSpec {
       val actual            = fa.handleNonFatal {
         case NonFatal(`expectedException`) =>
           expected
+        case err =>
+          throw err // scalafix:ok DisableSyntax.throw
       }
       val actual2           = handleNonFatal(fa) {
         case NonFatal(`expectedException`) =>
           expected
+        case err =>
+          throw err // scalafix:ok DisableSyntax.throw
       }
 
       actual.completeAs(expected) and actual2.completeAs(expected)

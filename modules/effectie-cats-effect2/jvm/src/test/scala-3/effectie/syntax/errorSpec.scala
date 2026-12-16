@@ -765,12 +765,16 @@ object CanHandleErrorSyntaxSpec {
         .handleNonFatalWith {
           case NonFatal(`expectedException`) =>
             IO.pure(expected)
+          case err =>
+            IO.raiseError(err)
         }
         .unsafeRunSync()
 
       val actual2 = handleNonFatalWith(fa) {
         case NonFatal(`expectedException`) =>
           IO.pure(expected)
+        case err =>
+          IO.raiseError(err)
       }
         .unsafeRunSync()
 
@@ -990,12 +994,16 @@ object CanHandleErrorSyntaxSpec {
         .handleNonFatal {
           case NonFatal(`expectedException`) =>
             expected
+          case err =>
+            throw err // scalafix:ok DisableSyntax.throw
         }
         .unsafeRunSync()
 
       val actual2 = handleNonFatal(fa) {
         case NonFatal(`expectedException`) =>
           expected
+        case err =>
+          throw err // scalafix:ok DisableSyntax.throw
       }
         .unsafeRunSync()
 
