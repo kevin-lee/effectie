@@ -1,5 +1,7 @@
 package effectie.core
 
+import java.io.EOFException
+
 trait ConsoleFx[F[*]] {
   def readLn(implicit fxCtor: FxCtor[F]): F[String]
 
@@ -13,6 +15,11 @@ trait ConsoleFx[F[*]] {
 
   def putErrStrLn(value: String)(implicit fxCtor: FxCtor[F]): F[Unit]
 
+  /** Prints the prompt and reads a line until the line is `y`, `Y`, `n` or `N`.
+    *
+    * If the input ends before that, for example when the standard input is closed,
+    * the returned `F` fails with `java.io.EOFException`.
+    */
   def readYesNo(prompt: String)(implicit fxCtor: FxCtor[F]): F[YesNo]
 }
 
@@ -44,13 +51,18 @@ object ConsoleFx {
     @SuppressWarnings(Array("org.wartremover.warts.Recursion"))
     override def readYesNo(prompt: String)(implicit fxCtor: FxCtor[F]): F[YesNo] =
       fxCtor.flatMapFa(putStrLn(prompt)) { _ =>
-        fxCtor.flatMapFa(readLn) {
-          case "y" | "Y" =>
-            FxCtor[F].pureOf(YesNo.yes)
-          case "n" | "N" =>
-            FxCtor[F].pureOf(YesNo.no)
-          case _ =>
-            readYesNo(prompt)
+        fxCtor.flatMapFa(readLn) { line =>
+          /* readLn gives null at the end of the input. */
+          Option(line) match {
+            case Some("y" | "Y") =>
+              fxCtor.pureOf(YesNo.yes)
+            case Some("n" | "N") =>
+              fxCtor.pureOf(YesNo.no)
+            case Some(_) =>
+              readYesNo(prompt)
+            case None =>
+              fxCtor.errorOf(new EOFException("Console has reached end of input"))
+          }
         }
       }
   }
