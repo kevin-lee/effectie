@@ -36,7 +36,8 @@ jobs:
               name: "Scala",
               version: "${{ github.event.inputs.scala-version }}",
               binary-version: "${{ github.event.inputs.scala-binary-version }}",
-              java-version: "${{ github.event.inputs.java-version }}"
+              java-version: "${{ github.event.inputs.java-version }}",
+              java-distribution: "${{ github.event.inputs.java-distribution }}"
             }
 
     steps:
