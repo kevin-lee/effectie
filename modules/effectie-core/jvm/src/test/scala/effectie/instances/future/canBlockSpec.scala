@@ -1,12 +1,12 @@
 package effectie.instances.future
 
 import effectie.core.CanBlock
+import effectie.testing.TestTimeouts
 import hedgehog._
 import hedgehog.runner._
 
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.{ExecutorService, Executors}
-import scala.concurrent.duration._
 import scala.concurrent.{Await, BlockContext, CanAwait, ExecutionContext, Future}
 import scala.util.Try
 
@@ -27,7 +27,7 @@ object canBlockSpec extends Properties {
     example("test CanBlock[Future].blockingOf should return the error from the thunk", testBlockingOfReturnsError),
   )
 
-  private val WaitFor = 10.seconds
+  private val WaitFor = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A =

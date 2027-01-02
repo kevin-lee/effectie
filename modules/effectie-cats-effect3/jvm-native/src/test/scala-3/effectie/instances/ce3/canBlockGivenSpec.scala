@@ -4,11 +4,11 @@ import cats.Id
 import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import effectie.core.CanBlock
+import effectie.testing.TestTimeouts
 import hedgehog.*
 import hedgehog.runner.*
 
 import java.util.concurrent.Executors
-import scala.concurrent.duration.*
 import scala.concurrent.{Await, ExecutionContext, Future}
 
 /** It checks that Scala 3 users can import the CanBlock instances with `given`,
@@ -49,7 +49,7 @@ object canBlockGivenSpec extends Properties {
     val es = Executors.newFixedThreadPool(1)
     try {
       given ExecutionContext = ExecutionContext.fromExecutorService(es)
-      Await.result(CanBlock[Future].blockingOf(123), 10.seconds) ==== 123
+      Await.result(CanBlock[Future].blockingOf(123), TestTimeouts.MaxWait) ==== 123
     } finally es.shutdown()
   }
 

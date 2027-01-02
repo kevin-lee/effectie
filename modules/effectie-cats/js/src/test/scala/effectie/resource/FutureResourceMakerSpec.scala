@@ -3,7 +3,7 @@ package effectie.resource
 import cats.syntax.all._
 import effectie.resource.data.TestErrors.TestException
 import effectie.resource.data.{TestResource, TestResourceNoAutoClose, TestableResource}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import munit.Assertions
 
 import scala.annotation.nowarn
@@ -18,7 +18,7 @@ class FutureResourceMakerSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   test("test ResourceMaker.futureResourceMaker: ResourceMaker[Future].forAutoCloseable") {
     val content = Vector("blah", "blah blah", "blah blah blah")

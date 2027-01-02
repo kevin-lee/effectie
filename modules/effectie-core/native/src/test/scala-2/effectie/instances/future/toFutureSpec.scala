@@ -1,12 +1,11 @@
 package effectie.instances.future
 
 import effectie.core.ToFuture
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import hedgehog._
 import hedgehog.runner._
 
 import scala.concurrent.{ExecutionContext, Future}
-import scala.concurrent.duration._
 
 /** @author Kevin Lee
   * @since 2020-09-23
@@ -23,7 +22,7 @@ object toFutureSpec extends Properties {
   object FutureSpec extends FutureTools {
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    private val waitFor300Millis = WaitFor(300.milliseconds)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     import effectie.instances.future.toFuture._
 
@@ -36,14 +35,14 @@ object toFutureSpec extends Properties {
       val fa       = Future(a)
 
       val future = ToFuture[Future].unsafeToFuture(fa)
-      val actual = futureToValue(future, waitFor300Millis)
+      val actual = futureToValue(future, waitFor)
 
       Result.all(
         List(
           Result
             .assert(future.isInstanceOf[Future[Int]]) // scalafix:ok DisableSyntax.isInstanceOf
             .log(s"future is not an instance of Future[Int]. future.getClass: ${future.getClass.toString}"),
-          actual ==== futureToValue(expected, waitFor300Millis),
+          actual ==== futureToValue(expected, waitFor),
           actual ==== a,
         )
       )

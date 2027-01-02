@@ -1,11 +1,10 @@
 package effectie.instances.future
 
 import effectie.core.FromFuture
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import hedgehog._
 import hedgehog.runner._
 
-import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
 
 /** @author Kevin Lee
@@ -20,7 +19,7 @@ object fromFutureSpec extends Properties {
   object FutureSpec extends FutureTools {
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    private val waitFor300Millis = WaitFor(3000.milliseconds)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     import effectie.instances.future.fromFuture._
 
@@ -28,7 +27,7 @@ object fromFutureSpec extends Properties {
       a <- Gen.int(Range.linear(Int.MinValue, Int.MaxValue)).log("a")
     } yield {
       lazy val fa = Future(a)
-      val actual  = futureToValue(FromFuture[Future].toEffect(fa), waitFor300Millis)
+      val actual  = futureToValue(FromFuture[Future].toEffect(fa), waitFor)
 
       actual ==== a
     }

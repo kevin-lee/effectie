@@ -2,6 +2,7 @@ package effectie.instances.monix3
 
 import cats.*
 import cats.data.EitherT
+import effectie.testing.TestTimeouts
 
 import cats.instances.all.*
 import cats.syntax.all.*
@@ -283,13 +284,12 @@ object CanCatchSpec extends Properties {
   object FutureSpec {
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
     import effectie.instances.future.fx.*
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanCatch_Future_catchNonFatalEitherTShouldCatchNonFatal: Result = {
 

@@ -2,7 +2,7 @@ package effectie.instances.ce3
 
 import cats._
 import effectie.core.ToFuture
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent.ExecutionContext
@@ -15,7 +15,7 @@ class toFutureIdSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   import effectie.instances.id.toFuture.idToFuture
 

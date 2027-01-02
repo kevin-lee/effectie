@@ -4,7 +4,7 @@ import cats.effect._
 import cats.syntax.all._
 import effectie.instances.ce2.f.fxCtor.syncFxCtor
 import effectie.specs.fxCtorSpec.FxCtorSpecs4Js
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent._
@@ -17,7 +17,7 @@ class fxCtorSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   private def assertWithAttempt[A](io: IO[A], expected: Either[Throwable, A]): IO[Unit] = {
     io.attempt.map { actual =>

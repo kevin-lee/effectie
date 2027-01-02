@@ -3,7 +3,7 @@ package effectie.instances.monix3
 import cats._
 
 import effectie.core.ToFuture
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 import toFuture.taskToFuture
 
@@ -21,7 +21,7 @@ class toFutureSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   test("test ToFuture[Task].unsafeToFuture") {
     val a = RandomGens.genRandomIntWithMinMax(Int.MinValue, Int.MaxValue)

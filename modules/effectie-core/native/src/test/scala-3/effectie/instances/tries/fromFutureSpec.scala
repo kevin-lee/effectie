@@ -2,13 +2,13 @@ package effectie.instances.tries
 
 import effectie.core.FromFuture
 import effectie.core.FromFuture.FromFutureToTryTimeout
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog.*
 import hedgehog.runner.*
 
 import java.util.concurrent.ExecutorService
-import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 import scala.util.{Success, Try}
@@ -19,7 +19,7 @@ import scala.util.{Success, Try}
 object fromFutureSpec extends Properties {
   implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-  private val waitFor300Millis = WaitFor(300.milliseconds)
+  private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
   override def tests: List[Test] = List(
     property("test FromFuture[Try].toEffect", FutureSpec.testToEffect)
@@ -36,7 +36,7 @@ object fromFutureSpec extends Properties {
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
 
       implicit val timeout: FromFutureToTryTimeout =
-        FromFutureToTryTimeout(waitFor300Millis.waitFor)
+        FromFutureToTryTimeout(waitFor.waitFor)
 
       val expected = a
       lazy val fa  = Future(a)

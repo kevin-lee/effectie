@@ -2,6 +2,7 @@ package effectie.instances.ce3
 
 import cats._
 import effectie.core.ToFuture
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog._
@@ -9,7 +10,6 @@ import hedgehog.runner._
 
 import java.util.concurrent.ExecutorService
 import scala.concurrent.Future
-import scala.concurrent.duration._
 
 /** @author Kevin Lee
   * @since 2020-09-23
@@ -36,18 +36,18 @@ object toFutureIdSpec extends Properties {
     @SuppressWarnings(Array("org.wartremover.warts.ExplicitImplicitTypes"))
     implicit val ec =
       ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
-    ConcurrentSupport.runAndShutdown(es, WaitFor(300.milliseconds)) {
+    ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
       val expected = Future(a)
 
       val future = ToFuture[Id].unsafeToFuture(fa)
-      val actual = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(300.milliseconds))(future)
+      val actual = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(future)
 
       Result.all(
         List(
           Result
             .assert(future.isInstanceOf[Future[Int]]) // scalafix:ok DisableSyntax.isInstanceOf
             .log(s"future is not an instance of Future[Int]. future.getClass: ${future.getClass.toString}"),
-          actual ==== ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(300.milliseconds))(expected),
+          actual ==== ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(expected),
           actual ==== a,
         )
       )

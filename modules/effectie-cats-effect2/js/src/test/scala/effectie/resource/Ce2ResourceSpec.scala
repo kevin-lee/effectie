@@ -7,7 +7,7 @@ import cats.syntax.all._
 import effectie.instances.ce2.fx.ioFx
 import effectie.resource.data.TestErrors.TestException
 import effectie.resource.data.{TestResource, TestResourceNoAutoClose, TestableResource}
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent._
@@ -21,7 +21,7 @@ class Ce2ResourceSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   type F[A] = IO[A]
   val F: IO.type = IO

@@ -3,12 +3,12 @@ package effectie.instances.ce3
 import cats.Id
 import effectie.core.FromFuture
 import effectie.core.FromFuture.FromFutureToIdTimeout
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog._
 import hedgehog.runner._
 
-import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
 
 /** @author Kevin Lee
@@ -19,7 +19,7 @@ object fromFutureIdSpec extends Properties {
 
   private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-  private val waitFor300Millis = WaitFor(300.milliseconds)
+  private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
   override def tests: List[Test] = List(
     property("test FromFuture[Id].toEffect", testToEffect)
@@ -32,9 +32,9 @@ object fromFutureIdSpec extends Properties {
     implicit val ec: ExecutionContext =
       ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
 
-    ConcurrentSupport.runAndShutdown(es, waitFor300Millis) {
+    ConcurrentSupport.runAndShutdown(es, waitFor) {
       implicit val timeout: FromFutureToIdTimeout =
-        FromFutureToIdTimeout(waitFor300Millis.waitFor)
+        FromFutureToIdTimeout(waitFor.waitFor)
 
       lazy val fa = Future(a)
       val actual  = FromFuture[Id].toEffect(fa)

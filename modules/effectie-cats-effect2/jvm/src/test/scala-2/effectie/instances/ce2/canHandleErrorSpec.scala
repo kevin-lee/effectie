@@ -9,6 +9,7 @@ import effectie.SomeControlThrowable
 import effectie.core._
 import effectie.syntax.error._
 import effectie.syntax.fx._
+import effectie.testing.TestTimeouts
 import effectie.testing.types.SomeError
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
@@ -746,10 +747,9 @@ object canHandleErrorSpec extends Properties {
     import effectie.instances.future.fxCtor._
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanHandleError_Future_handleNonFatalWithShouldHandleNonFatalWith: Result = {
 

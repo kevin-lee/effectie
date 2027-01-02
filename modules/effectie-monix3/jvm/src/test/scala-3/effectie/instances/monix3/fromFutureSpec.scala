@@ -1,6 +1,7 @@
 package effectie.instances.monix3
 
 import cats.Id
+import effectie.testing.TestTimeouts
 
 import effectie.core.FromFuture
 import effectie.core.FromFuture.FromFutureToIdTimeout
@@ -12,7 +13,6 @@ import hedgehog.runner.*
 
 import monix.eval.Task
 
-import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 /** @author Kevin Lee
@@ -38,7 +38,7 @@ object fromFutureSpec extends Properties {
       val compat = new CatsEffectIoCompatForFuture
       import compat.{*, given}
 
-      ConcurrentSupport.runAndShutdown(es, WaitFor(300.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
         lazy val fa = Future(a)
         val actual  = FromFuture[Task].toEffect(fa).runSyncUnsafe()
 
@@ -57,9 +57,9 @@ object fromFutureSpec extends Properties {
       given ec: ExecutionContext =
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
 
-      ConcurrentSupport.runAndShutdown(es, WaitFor(300.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
         given timeout: FromFutureToIdTimeout =
-          FromFutureToIdTimeout(300.milliseconds)
+          FromFutureToIdTimeout(TestTimeouts.MaxWait)
 
         lazy val fa = Future(a)
         val actual  = FromFuture[Id].toEffect(fa)

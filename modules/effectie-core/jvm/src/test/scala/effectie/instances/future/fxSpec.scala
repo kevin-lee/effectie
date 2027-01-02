@@ -3,7 +3,7 @@ package effectie.instances.future
 import cats.Eq
 import cats.syntax.all._
 import effectie.core.Fx
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.cats.MonadSpec
 import effectie.testing.types.{SomeError, SomeThrowableError}
 import effectie.testing.tools.expectThrowable
@@ -215,12 +215,11 @@ object fxSpec extends Properties {
     import effectie.instances.future.fx._
 
 //    import java.util.concurrent.{ Executors}
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testEffectOf: Property = for {
       before <- Gen.int(Range.linear(Int.MinValue, Int.MaxValue)).log("before")
@@ -532,7 +531,7 @@ object fxSpec extends Properties {
 
       implicit def futureEqual[A](implicit EQ: Eq[A]): Eq[Future[A]] = new Eq[Future[A]] {
         override def eqv(x: Future[A], y: Future[A]): Boolean =
-          futureToValue(x.flatMap(a => y.map(b => EQ.eqv(a, b))), WaitFor(1.second))
+          futureToValue(x.flatMap(a => y.map(b => EQ.eqv(a, b))), WaitFor(TestTimeouts.MaxWait))
       }
 
 //      implicit val eqFuture: Eq[Future[Int]] =
@@ -546,12 +545,11 @@ object fxSpec extends Properties {
 
     object CanCatchSpec extends FutureTools {
 //      import java.util.concurrent.{ Executors}
-      import scala.concurrent.duration._
       import scala.concurrent.{ExecutionContext, Future}
 
       implicit val ec: ExecutionContext = globalExecutionContext
 
-      val waitFor = WaitFor(1.second)
+      val waitFor = WaitFor(TestTimeouts.MaxWait)
 
       def testCanCatch_Future_catchNonFatalThrowableShouldCatchNonFatal: Result = {
 
@@ -655,10 +653,9 @@ object fxSpec extends Properties {
 
     object CanHandleErrorSpec {
 //      import java.util.concurrent.{ Executors}
-      import scala.concurrent.duration._
       import scala.concurrent.Future
 
-      val waitFor = WaitFor(1.second)
+      val waitFor = WaitFor(TestTimeouts.MaxWait)
 
       def testCanHandleError_Future_handleNonFatalWithShouldHandleNonFatalWith: Result = {
 
@@ -867,11 +864,10 @@ object fxSpec extends Properties {
 
     object CanRecoverSpec {
 //      import java.util.concurrent.{ Executors}
-      import scala.concurrent.duration._
       import scala.concurrent.Future
       import scala.util.control.NonFatal
 
-      val waitFor = WaitFor(1.second)
+      val waitFor = WaitFor(TestTimeouts.MaxWait)
 
       def testCanRecover_Future_recoverFromNonFatalWithShouldRecoverFromNonFatal: Result = {
 

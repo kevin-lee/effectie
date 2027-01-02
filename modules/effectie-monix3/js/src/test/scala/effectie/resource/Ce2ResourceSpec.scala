@@ -7,7 +7,7 @@ import cats.syntax.all._
 import effectie.instances.monix3.fx.taskFx
 import effectie.resource.data.TestErrors.TestException
 import effectie.resource.data.{TestResource, TestResourceNoAutoClose, TestableResource}
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent._
@@ -24,7 +24,7 @@ class Ce2ResourceSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   type F[A] = Task[A]
   val F: Task.type = Task

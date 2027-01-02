@@ -2,6 +2,7 @@ package effectie.instances.ce3
 
 import cats.effect._
 import effectie.core.ToFuture
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import extras.hedgehog.ce3.syntax.runner._
@@ -11,7 +12,6 @@ import toFuture._
 
 import java.util.concurrent.ExecutorService
 import scala.concurrent.Future
-import scala.concurrent.duration._
 
 /** @author Kevin Lee
   * @since 2020-09-23
@@ -34,12 +34,12 @@ object toFutureSpec extends Properties {
     val fa       = IO(expected)
 
     implicit val es: ExecutorService = ConcurrentSupport.newExecutorService(2)
-    ConcurrentSupport.runAndShutdown(es, WaitFor(800.milliseconds)) {
+    ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
       implicit val ticket: Ticker = Ticker.withNewTestContext()
 
       val future   = ToFuture[IO].unsafeToFuture(fa)
       val ioResult = fa.completeAs(expected)
-      val actual   = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(500.milliseconds))(future)
+      val actual   = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(future)
 
       Result.all(
         List(

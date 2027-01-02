@@ -4,6 +4,7 @@ import cats.data.EitherT
 import cats.syntax.all._
 import effectie.core._
 import effectie.syntax.all._
+import effectie.testing.TestTimeouts
 import effectie.testing.types.SomeError
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
@@ -95,9 +96,7 @@ object fxFutureSpec extends Properties {
   object FutureSpec {
     import effectie.instances.future.fx._
 
-    import scala.concurrent.duration._
-
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     object CanCatchSpec {
       import java.util.concurrent.{ExecutorService, Executors}

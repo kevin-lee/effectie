@@ -4,11 +4,11 @@ import cats.effect.IO
 import cats.syntax.all._
 import effectie.core._
 import effectie.syntax.fx._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent.ExecutionContext
-import scala.concurrent.duration.{FiniteDuration, _}
+import scala.concurrent.duration.FiniteDuration
 import scala.util.control.NonFatal
 
 /** @author Kevin Lee
@@ -17,7 +17,7 @@ import scala.util.control.NonFatal
 class onNonFatalSpec extends munit.CatsEffectSuite with FutureTools {
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A =

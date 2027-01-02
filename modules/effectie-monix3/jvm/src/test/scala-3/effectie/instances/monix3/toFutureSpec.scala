@@ -1,6 +1,7 @@
 package effectie.instances.monix3
 
 import cats.*
+import effectie.testing.TestTimeouts
 
 import effectie.instances.monix3.toFuture.given
 import effectie.core.ToFuture
@@ -10,7 +11,6 @@ import hedgehog.*
 import hedgehog.runner.*
 
 import java.util.concurrent.ExecutorService
-import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 import monix.eval.Task
@@ -43,10 +43,10 @@ object toFutureSpec extends Properties {
       given es: ExecutorService = ConcurrentSupport.newExecutorService(2)
 //      given ec: ExecutionContext =
 //        ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
-      ConcurrentSupport.runAndShutdown(es, WaitFor(800.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
         val future   = ToFuture[Task].unsafeToFuture(fa)
         val expected = a
-        val actual   = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(500.milliseconds))(future)
+        val actual   = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(future)
 
         Result.all(
           List(
@@ -72,18 +72,18 @@ object toFutureSpec extends Properties {
       val fa                     = a
       given ec: ExecutionContext =
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
-      ConcurrentSupport.runAndShutdown(es, WaitFor(300.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(es, WaitFor(TestTimeouts.MaxWait)) {
         val expected = Future(a)
 
         val future = ToFuture[Id].unsafeToFuture(fa)
-        val actual = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(300.milliseconds))(future)
+        val actual = ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(future)
 
         Result.all(
           List(
             Result
               .assert(future.isInstanceOf[Future[Int]]) // scalafix:ok DisableSyntax.isInstanceOf
               .log(s"future is not an instance of Future[Int]. future.getClass: ${future.getClass.toString}"),
-            actual ==== ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(300.milliseconds))(expected),
+            actual ==== ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(expected),
             actual ==== a,
           )
         )

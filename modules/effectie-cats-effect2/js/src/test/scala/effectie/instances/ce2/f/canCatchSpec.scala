@@ -8,7 +8,7 @@ import effectie.core._
 import effectie.instances.ce2.f.canCatch.syncCanCatch
 import effectie.syntax.error._
 import effectie.syntax.fx._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types._
 import fxCtor._
 import munit.Assertions
@@ -23,7 +23,7 @@ class canCatchSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A =

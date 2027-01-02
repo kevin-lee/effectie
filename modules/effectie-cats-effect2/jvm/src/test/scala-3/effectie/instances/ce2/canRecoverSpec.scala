@@ -9,6 +9,7 @@ import effectie.core.CanRecover
 import effectie.instances.ce2.fx.given
 import effectie.syntax.error.*
 import effectie.syntax.fx.*
+import effectie.testing.TestTimeouts
 import effectie.testing.types.SomeError
 import effectie.core.FxCtor
 import effectie.SomeControlThrowable
@@ -810,7 +811,6 @@ object CanRecoverSpec extends Properties {
 
   object FutureSpec {
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
     import scala.util.control.NonFatal
     import effectie.instances.future.fxCtor.*
@@ -818,7 +818,7 @@ object CanRecoverSpec extends Properties {
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanRecover_Future_recoverEitherTFromNonFatalWithShouldRecoverFromNonFatal: Result = {
 

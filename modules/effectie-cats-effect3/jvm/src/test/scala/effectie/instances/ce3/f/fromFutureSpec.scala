@@ -3,13 +3,13 @@ package effectie.instances.ce3.f
 import cats.effect._
 import effectie.core.FromFuture
 import effectie.instances.ce3.testing
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import fromFuture._
 import hedgehog._
 import hedgehog.runner._
 
-import scala.concurrent.duration._
 import scala.concurrent.Future
 
 /** @author Kevin Lee
@@ -22,7 +22,7 @@ object FromFutureSpec extends Properties {
     property("test FromFuture[IO].toEffect", IoSpec.testToEffect)
   )
 
-  private val waitFor300Millis = WaitFor(300.milliseconds)
+  private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
   object IoSpec {
 
@@ -33,7 +33,7 @@ object FromFutureSpec extends Properties {
       import compat.ec
 
       testing.IoAppUtils.withNewRuntime { implicit rt =>
-        ConcurrentSupport.runAndShutdown(compat.es, waitFor300Millis) {
+        ConcurrentSupport.runAndShutdown(compat.es, waitFor) {
           lazy val fa = Future(a)
           val actual  = FromFuture[IO].toEffect(fa).unsafeRunSync()
 
