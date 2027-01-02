@@ -10,6 +10,12 @@ on:
       - main
       - 'effectie-1'
 
+concurrency:
+  # A new push to a PR cancels the outdated run of the same PR.
+  # Each run on main has its own group, so nothing cancels it.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -21,6 +27,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       matrix:
@@ -33,7 +40,16 @@ jobs:
         with:
           java-version: ${{ matrix.scala.java-version }}
           distribution: ${{ matrix.scala.java-distribution }}
-          cache: sbt
+      - name: Cache sbt dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-${{ runner.os }}-${{ runner.arch }}-coverage-${{ matrix.scala.version }}-${{ hashFiles('**/*.sbt', '**/project/build.properties', '**/project/**.scala') }}
+          restore-keys: |
+            sbt-${{ runner.os }}-${{ runner.arch }}-coverage-${{ matrix.scala.version }}-
       - uses: sbt/setup-sbt@v1
 
       - name: "[Codecov] Report ${{ matrix.scala.name }} ${{ matrix.scala.version }} - ${{ github.run_number }}"
@@ -52,7 +68,7 @@ jobs:
           echo "RUN_NUMBER=${RUN_NUMBER}"
           echo "Push #${PUSH_NUMBER}"
           java -version
-          .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }} ${{ matrix.scala.report }}
+          .github/workflows/run-with-thread-dumps.sh "600 780" .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }} ${{ matrix.scala.report }}
 
 
       - name: "[Codecov] Report ${{ matrix.scala.name }} ${{ matrix.scala.version }} - ${{ github.run_number }} - PR-#${{ github.event.pull_request.number }} - ${{ github.run_number }}"
@@ -70,7 +86,7 @@ jobs:
           echo "RUN_NUMBER=${RUN_NUMBER}"
           echo "PR #${PR_NUMBER}"
           java -version
-          .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }} ${{ matrix.scala.report }}
+          .github/workflows/run-with-thread-dumps.sh "600 780" .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }} ${{ matrix.scala.report }}
 
       - if: ${{ matrix.scala.report == 'report' }}
         uses: codecov/codecov-action@v7
