@@ -5,6 +5,11 @@ import java.io.EOFException
 trait ConsoleFx[F[*]] {
   def readLn(implicit fxCtor: FxCtor[F]): F[String]
 
+  /** Reads a password from the console without showing it.
+    *
+    * If the process has no console, for example when the standard input or the standard output is redirected,
+    * the returned `F` fails with [[NoConsoleException]].
+    */
   def readPassword(implicit fxCtor: FxCtor[F]): F[Array[Char]]
 
   def putStr(value: String)(implicit fxCtor: FxCtor[F]): F[Unit]
@@ -34,7 +39,13 @@ object ConsoleFx {
       fxCtor.effectOf(scala.io.StdIn.readLine())
 
     override def readPassword(implicit fxCtor: FxCtor[F]): F[Array[Char]] =
-      fxCtor.effectOf(System.console().readPassword())
+      /* System.console() gives null when the process has no console. */
+      fxCtor.flatMapFa(fxCtor.effectOf(Option(System.console()))) {
+        case Some(console) =>
+          fxCtor.effectOf(console.readPassword())
+        case None =>
+          fxCtor.errorOf(new NoConsoleException)
+      }
 
     override def putStr(value: String)(implicit fxCtor: FxCtor[F]): F[Unit] =
       fxCtor.effectOf(Console.out.print(value))
