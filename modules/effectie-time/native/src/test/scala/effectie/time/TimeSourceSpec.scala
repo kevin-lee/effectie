@@ -24,7 +24,8 @@ object TimeSourceSpec extends Properties {
     property("property test TimeSource[F].realTime and TimeSource[F].monotonic", testRealTimeAndMonotonicProperty),
     example("test default TimeSource - realTime", testDefaultTimeSourceRealTime),
     example("test default TimeSource - monotonic", testDefaultTimeSourceMonotonic),
-    property("test default TimeSource - timeSpent", testDefaultTimeSourceTimeSpent).withTests(count = 5),
+    property("test TimeSource[F].timeSpent", testTimeSpent),
+    example("test default TimeSource - timeSpent", testDefaultTimeSourceTimeSpent),
   )
 
   private def runIO(test: F[Result]): Result = test.unsafeRunSync()
@@ -188,58 +189,53 @@ object TimeSourceSpec extends Properties {
       .map(Result.all)
   }
 
-  def testDefaultTimeSourceTimeSpent: Property = {
-    for {
-      waitFor <- Gen.int(Range.linear(200, 700)).map(_.milliseconds).log("waitFor")
-      diff    <- Gen.constant(180.milliseconds).log("diff")
-    } yield runIO {
-      val timeSource = TimeSource.default[F](
-        "Test"
-      )
+  /* The test moves the clock forward, so a slow machine cannot change the result. */
+  private def controlledTimeSource(clock: Ref[F, Long]): TimeSource[F] =
+    TimeSource.withSources[F]("Test", pureOf(Instant.EPOCH), clock.get)
 
+  def testTimeSpent: Property =
+    for {
+      startNanos   <- Gen.long(Range.linear(0L, 1000000000000L)).log("startNanos")
+      elapsedNanos <- Gen.long(Range.linear(1L, 1000000000000L)).log("elapsedNanos")
+    } yield runIO {
       for {
-        _                  <- F.sleep(500.milliseconds) // warm up
-        resultAndTimeSpent <- timeSource.timeSpent {
-                                F.sleep(waitFor) *>
+        clock              <- Ref.of[F, Long](startNanos)
+        resultAndTimeSpent <- controlledTimeSource(clock).timeSpent {
+                                clock.update(_ + elapsedNanos) *>
                                   pureOf("Done")
                               }
         (result, timeSpent) = resultAndTimeSpent
-        _ <- effectOf(
-               println(
-                 show"""         >>> ===============================
-                       |         >>> TimeSource.default[F].timeSpent
-                       |         >>> -------------------------------
-                       |         >>>   waitFor: $waitFor
-                       |         >>> timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                       |         >>>      diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                       |         >>>
-                       |""".stripMargin
-               )
-             )
-      } yield {
-        Result.all(
-          List(
-            result ==== "Done",
-            Result
-              .diffNamed(
-                s"timeSpent (${timeSpent.timeSpent.toMillis.show} milliseconds) should be " +
-                  s"within ${(waitFor - diff).show} to ${(waitFor + diff).show}.",
-                timeSpent,
-                (waitFor +- diff),
-              )(_.timeSpent.isWithIn(_))
-              .log(
-                s"""--- diff test log ---
-                   |>         actual: ${timeSpent.timeSpent.toMillis.show} milliseconds
-                   |> expected range: ${(waitFor - diff).show} to ${(waitFor + diff).show}
-                   |>        waitFor: ${waitFor.show}
-                   |>  expected diff: +- ${diff.show})
-                   |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis.show} milliseconds
-                   |""".stripMargin
-              ),
-          )
+      } yield Result.all(
+        List(
+          result ==== "Done",
+          timeSpent ==== TimeSource.TimeSpent(elapsedNanos.nanoseconds),
         )
-      }
+      )
     }
+
+  /* This test uses the real clock. It has no upper limit, because a slow machine can make the measured time longer.
+   * The tolerance is for timers that fire early. For example, a Node.js timer can fire up to 1 millisecond early.
+   */
+  def testDefaultTimeSourceTimeSpent: Result = runIO {
+    val waitFor   = 200.milliseconds
+    val tolerance = 10.milliseconds
+
+    for {
+      resultAndTimeSpent <- TimeSource.default[F]("Test").timeSpent {
+                              F.sleep(waitFor) *>
+                                pureOf("Done")
+                            }
+      (result, timeSpent) = resultAndTimeSpent
+    } yield Result.all(
+      List(
+        result ==== "Done",
+        Result.diffNamed(
+          show"timeSpent should not be shorter than $waitFor (tolerance: $tolerance)",
+          timeSpent.timeSpent,
+          waitFor - tolerance,
+        )(_ >= _),
+      )
+    )
   }
 
 }

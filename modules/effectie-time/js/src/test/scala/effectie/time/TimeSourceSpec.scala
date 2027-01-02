@@ -1,6 +1,7 @@
 package effectie.time
 
 import cats.effect._
+import cats.effect.concurrent.Ref
 import cats.syntax.all._
 import effectie.syntax.all._
 import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
@@ -215,46 +216,45 @@ class TimeSourceSpec extends munit.FunSuite with FutureTools {
     )
   }
 
-  test("test default TimeSource - timeSpent") {
-    val waitFor = RandomGens.genRandomIntWithMinMax(200, 700).milliseconds
-    val diff    = 180.milliseconds
+  /* The test moves the clock forward, so a slow machine cannot change the result. */
+  private def controlledTimeSource(clock: Ref[F, Long]): TimeSource[F] =
+    TimeSource.withSources[F]("Test", pureOf(Instant.EPOCH), clock.get)
 
-    val timeSource = TimeSource.default[F]("Test")
+  test("test TimeSource[F].timeSpent") {
+    val startNanos   = RandomGens.genRandomIntWithMinMax(0, Int.MaxValue).toLong
+    val elapsedNanos = RandomGens.genRandomIntWithMinMax(1, Int.MaxValue).toLong
 
     (for {
-      _                  <- F.sleep(500.milliseconds) // warm up
-      resultAndTimeSpent <- timeSource.timeSpent {
+      clock              <- Ref.of[F, Long](startNanos)
+      resultAndTimeSpent <- controlledTimeSource(clock).timeSpent {
+                              clock.update(_ + elapsedNanos) *>
+                                pureOf("Done")
+                            }
+      (result, timeSpent) = resultAndTimeSpent
+    } yield {
+      Assertions.assertEquals(result, "Done")
+      Assertions.assertEquals(timeSpent.timeSpent, elapsedNanos.nanoseconds)
+    }).unsafeToFuture()
+  }
+
+  /* This test uses the real clock. It has no upper limit, because a slow machine can make the measured time longer.
+   * The tolerance is for timers that fire early. For example, a Node.js timer can fire up to 1 millisecond early.
+   */
+  test("test default TimeSource - timeSpent") {
+    val waitFor   = 200.milliseconds
+    val tolerance = 10.milliseconds
+
+    (for {
+      resultAndTimeSpent <- TimeSource.default[F]("Test").timeSpent {
                               F.sleep(waitFor) *>
                                 pureOf("Done")
                             }
       (result, timeSpent) = resultAndTimeSpent
-      _ <- effectOf(
-             println(
-               show"""    >>> ===============================
-                     |    >>> TimeSource.default[F].timeSpent
-                     |    >>> -------------------------------
-                     |    >>>   waitFor: $waitFor
-                     |    >>> timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                     |    >>>      diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                     |    >>>
-                     |""".stripMargin
-             )
-           )
     } yield {
-
       Assertions.assertEquals(result, "Done")
-
       Assertions.assert(
-        timeSpent.timeSpent.isWithIn(waitFor +- diff),
-        show"""  timeSpent (${timeSpent.timeSpent.toMillis} milliseconds) should be
-              |   within ${(waitFor - diff)} to ${(waitFor + diff)}.
-              |--- diff test log ---
-              |>         actual: ${timeSpent.timeSpent.toMillis} milliseconds
-              |> expected range: ${(waitFor - diff)} to ${(waitFor + diff)}
-              |>        waitFor: $waitFor
-              |>  expected diff: +- $diff)
-              |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis.show} milliseconds
-              |""".stripMargin,
+        timeSpent.timeSpent >= waitFor - tolerance,
+        show"timeSpent (${timeSpent.timeSpent}) should not be shorter than $waitFor (tolerance: $tolerance)",
       )
     }).unsafeToFuture()
   }
