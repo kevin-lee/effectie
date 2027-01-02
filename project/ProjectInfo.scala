@@ -5,12 +5,7 @@ import wartremover.WartRemover.autoImport.{Wart, Warts}
 object ProjectInfo {
   final case class ProjectName(projectName: String) extends AnyVal
 
-  def commonWarts(scalaBinaryVersion: String): Seq[wartremover.Wart] = scalaBinaryVersion match {
-    case "2.10" =>
-      Seq.empty
-    case _ =>
-      Warts.allBut(Wart.Any, Wart.Nothing)
-  }
+  val commonWarts: Seq[wartremover.Wart] = Warts.allBut(Wart.Any, Wart.Nothing)
 
   object props {
 
@@ -61,11 +56,7 @@ object ProjectInfo {
     val catsEffect3Version          = "3.7.1"
     val catsEffect3ForNativeVersion = "3.7.1"
 
-    final val cats2_0_0Version       = "2.0.0"
-    final val catsEffect2_0_0Version = "2.0.0"
-
-    final val monixVersion3_3_0 = "3.3.0"
-    final val monixVersion      = "3.4.1"
+    final val monixVersion = "3.4.1"
 
     val ExtrasVersion = "0.57.0"
 
@@ -98,11 +89,7 @@ object ProjectInfo {
     def libCatsEffectTestKit(catsEffect3Version: String) =
       Def.setting("org.typelevel" %%% "cats-effect-kernel-testkit" % catsEffect3Version)
 
-    lazy val libCatsCore_2_0_0   = Def.setting("org.typelevel" %%% "cats-core" % props.cats2_0_0Version)
-    lazy val libCatsEffect_2_0_0 = Def.setting("org.typelevel" %%% "cats-effect" % props.catsEffect2_0_0Version)
-
-    lazy val libMonix3_3_0 = Def.setting("io.monix" %%% "monix" % props.monixVersion3_3_0)
-    lazy val libMonix      = Def.setting("io.monix" %%% "monix" % props.monixVersion)
+    lazy val libMonix = Def.setting("io.monix" %%% "monix" % props.monixVersion)
 
     lazy val extrasCore = Def.setting("io.kevinlee" %%% "extras-core" % props.ExtrasVersion)
     lazy val extrasCats = Def.setting("io.kevinlee" %%% "extras-cats" % props.ExtrasVersion)

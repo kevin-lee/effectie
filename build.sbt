@@ -1,8 +1,4 @@
 import ProjectInfo.*
-import just.semver.{Anh, Dsv, SemVer}
-import SemVer.{Major, Minor, Patch}
-import just.semver.AdditionalInfo.PreRelease
-import kevinlee.sbt.SbtCommon.crossVersionProps
 import sbtcrossproject.CrossProject
 
 ThisBuild / scalaVersion := props.ProjectScalaVersion
@@ -279,27 +275,10 @@ lazy val timeCatsEffect2    =
   module(ProjectName("time-cats-effect2"), crossProject(JVMPlatform, JSPlatform))
     .settings(
       description := "Effect Utils - Time with Cats Effect 2",
-      libraryDependencies :=
-        (SemVer.parseUnsafe(scalaVersion.value) match {
-          case SemVer(Major(2), Minor(11), _, _, _) =>
-            libraryDependencies.value ++ Seq(libs.libCatsCore_2_0_0.value, libs.libCatsEffect_2_0_0.value)
-          case SemVer(
-                Major(3),
-                Minor(0),
-                Patch(0),
-                Some(PreRelease(List(Dsv(List(Anh.Alphabet("RC"), Anh.Num("1")))))),
-                _,
-              ) =>
-            libraryDependencies.value ++ Seq(
-              libs.libCatsCore(props.catsVersion).value,
-              libs.libCatsEffect(props.catsEffect2Version).value,
-            )
-          case x =>
-            libraryDependencies.value ++ Seq(
-              libs.libCatsCore(props.catsVersion).value,
-              libs.libCatsEffect(props.catsEffect2LatestVersion).value,
-            )
-        }),
+      libraryDependencies ++= List(
+        libs.libCatsCore(props.catsVersion).value,
+        libs.libCatsEffect(props.catsEffect2LatestVersion).value,
+      ),
       libraryDependencies := libraryDependenciesPostProcess(isScala3(scalaVersion.value), libraryDependencies.value),
     )
     .dependsOn(
@@ -365,27 +344,10 @@ lazy val timeCatsEffect3Native = timeCatsEffect3
 lazy val catsEffect2    = module(ProjectName("cats-effect2"), crossProject(JVMPlatform, JSPlatform))
   .settings(
     description := "Effect Utils - Cats Effect 2",
-    libraryDependencies :=
-      (SemVer.parseUnsafe(scalaVersion.value) match {
-        case SemVer(Major(2), Minor(11), _, _, _) =>
-          libraryDependencies.value ++ Seq(libs.libCatsCore_2_0_0.value, libs.libCatsEffect_2_0_0.value)
-        case SemVer(
-              Major(3),
-              Minor(0),
-              Patch(0),
-              Some(PreRelease(List(Dsv(List(Anh.Alphabet("RC"), Anh.Num("1")))))),
-              _,
-            ) =>
-          libraryDependencies.value ++ Seq(
-            libs.libCatsCore(props.catsVersion).value,
-            libs.libCatsEffect(props.catsEffect2Version).value,
-          )
-        case x =>
-          libraryDependencies.value ++ Seq(
-            libs.libCatsCore(props.catsVersion).value,
-            libs.libCatsEffect(props.catsEffect2LatestVersion).value,
-          )
-      }),
+    libraryDependencies ++= List(
+      libs.libCatsCore(props.catsVersion).value,
+      libs.libCatsEffect(props.catsEffect2LatestVersion).value,
+    ),
     libraryDependencies := libraryDependenciesPostProcess(isScala3(scalaVersion.value), libraryDependencies.value),
   )
   .dependsOn(
@@ -450,16 +412,7 @@ lazy val catsEffect3Native = catsEffect3
 lazy val monix3    = module(ProjectName("monix3"), crossProject(JVMPlatform, JSPlatform))
   .settings(
     description := "Effect Utils - Monix 3",
-    libraryDependencies :=
-      crossVersionProps(
-        List.empty,
-        SemVer.parseUnsafe(scalaVersion.value),
-      ) {
-        case (Major(2), Minor(11), _) =>
-          libraryDependencies.value ++ List(libs.libMonix3_3_0.value)
-        case x =>
-          libraryDependencies.value ++ List(libs.libMonix.value)
-      },
+    libraryDependencies ++= List(libs.libMonix.value),
     libraryDependencies := libraryDependenciesPostProcess(isScala3(scalaVersion.value), libraryDependencies.value),
   )
   .dependsOn(
@@ -511,9 +464,9 @@ def module(projectName: ProjectName, crossProject: CrossProject.Builder): CrossP
       ),
       libraryDependencies ++= libs.hedgehogLibs.value.map(_ % Test) ++ List(libs.extrasCats.value % Test),
       /* WartRemover and scalacOptions { */
-      //      Compile / compile / wartremoverErrors ++= commonWarts((update / scalaBinaryVersion).value),
-      //      Test / compile / wartremoverErrors ++= commonWarts((update / scalaBinaryVersion).value),
-      wartremoverErrors ++= commonWarts((update / scalaBinaryVersion).value),
+      //      Compile / compile / wartremoverErrors ++= commonWarts,
+      //      Test / compile / wartremoverErrors ++= commonWarts,
+      wartremoverErrors ++= commonWarts,
       //      , wartremoverErrors ++= Warts.all
 //      Compile / console / wartremoverErrors   := List.empty,
 //      Compile / console / wartremoverWarnings := List.empty,
@@ -579,14 +532,6 @@ def module(projectName: ProjectName, crossProject: CrossProject.Builder): CrossP
           Seq.empty
       },
       licenses := List(License.MIT),
-      /* Coveralls { */
-      coverageHighlighting := (CrossVersion.partialVersion(scalaVersion.value) match {
-        case Some((2, 10)) | Some((2, 11)) =>
-          false
-        case _ =>
-          true
-      }),
-      /* } Coveralls */
     )
 }
 
