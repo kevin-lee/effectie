@@ -3,6 +3,9 @@
 # Runs a command and prints the thread dumps of all running JVMs at the given times, if the command still runs then.
 # GitHub kills the command at the time limit of the job and a later step cannot see the JVMs anymore,
 # so the dumps must be printed before the limit. They show what a stuck job waits for.
+#
+# It also prints the memory use every MEMORY_LOG_SECONDS seconds (30 by default),
+# because a runner that has no memory left can shut down before the first thread dump.
 
 set -u
 
@@ -52,13 +55,33 @@ watch_command() {
   done
 }
 
+print_memory() {
+  local memory
+  memory=$(free -m | awk '/^Mem:/ { total = $2; available = $7 } /^Swap:/ { swap = $3 } END { printf "%d of %d MB available, %d MB swap used", available, total, swap }')
+  local processes
+  processes=$(ps -eo rss=,comm= --sort=-rss | awk 'NR <= 6 { printf "%s%s %d MB", (NR > 1 ? ", " : ""), $2, $1 / 1024 }')
+  echo "[memory] ${SECONDS}s: ${memory}, largest processes: ${processes}"
+}
+
+watch_memory() {
+  trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
+  while true
+  do
+    sleep "${MEMORY_LOG_SECONDS:-30}" &
+    wait "$!"
+    print_memory
+  done
+}
+
 watch_command &
 watcher_pid=$!
+watch_memory &
+memory_watcher_pid=$!
 
 "$@"
 exit_code=$?
 
-kill "$watcher_pid" 2>/dev/null
-wait "$watcher_pid" 2>/dev/null
+kill "$watcher_pid" "$memory_watcher_pid" 2>/dev/null
+wait "$watcher_pid" "$memory_watcher_pid" 2>/dev/null
 
 exit "$exit_code"
