@@ -9,7 +9,7 @@ import effectie.core._
 import effectie.specs.MonadSpec4Js
 import effectie.specs.fxSpec.FxSpecs4Js
 import effectie.syntax.error._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.cats.LawsF.EqF
 import effectie.testing.types.SomeError
 import munit.Assertions
@@ -25,7 +25,7 @@ class fxSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   private def assertWithAttempt[A](io: IO[A], expected: Either[Throwable, A]): IO[Unit] = {
     io.attempt.map { actual =>

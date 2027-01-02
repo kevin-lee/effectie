@@ -3,7 +3,7 @@ package effectie.time
 import cats.effect.{IO, Timer}
 import cats.syntax.all._
 import effectie.syntax.all._
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import effectie.time.syntax._
 import munit.Assertions
 
@@ -17,7 +17,7 @@ class syntaxSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   import effectie.instances.ce2.fx.ioFx
 

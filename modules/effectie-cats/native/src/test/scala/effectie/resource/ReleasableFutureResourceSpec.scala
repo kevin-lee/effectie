@@ -3,6 +3,7 @@ package effectie.resource
 import cats.syntax.all._
 import effectie.resource.data.TestErrors.TestException
 import effectie.resource.data.{TestResource, TestResourceNoAutoClose, TestableResource}
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog._
 import hedgehog.runner._
@@ -80,11 +81,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -116,11 +116,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -158,11 +157,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -207,11 +205,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -272,11 +269,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -323,11 +319,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -403,11 +398,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -467,11 +461,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -543,11 +536,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -629,11 +621,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -716,11 +707,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)
@@ -807,11 +797,10 @@ object ReleasableFutureResourceSpec extends Properties {
       import extras.concurrent.testing.ConcurrentSupport
 
       import scala.concurrent.Future
-      import scala.concurrent.duration._
 
       implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-      val waitFor                                   = WaitFor(200.milliseconds)
+      val waitFor                                   = WaitFor(TestTimeouts.MaxWait)
       implicit val executorService: ExecutorService = Executors.newFixedThreadPool(3)
       implicit val ec: ExecutionContext             =
         ConcurrentSupport.newExecutionContext(executorService, ErrorLogger.printlnExecutionContextErrorLogger)

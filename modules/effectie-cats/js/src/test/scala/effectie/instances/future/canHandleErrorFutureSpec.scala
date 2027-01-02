@@ -4,7 +4,7 @@ import cats.data.EitherT
 import cats.syntax.all._
 import effectie.core._
 import effectie.syntax.all._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 import munit.Assertions
 
@@ -18,7 +18,7 @@ class canHandleErrorFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A =

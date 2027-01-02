@@ -1,7 +1,7 @@
 package effectie.instances.future
 
 import effectie.core.FromFuture
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 
 import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
@@ -13,7 +13,7 @@ class fromFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   import effectie.instances.future.fromFuture._
 

@@ -8,6 +8,7 @@ import cats.syntax.all.*
 import effectie.syntax.error.*
 import effectie.syntax.fx.*
 import effectie.instances.ce2.fx.given
+import effectie.testing.TestTimeouts
 import effectie.testing.types.SomeError
 import effectie.core.{CanHandleError, FxCtor}
 import effectie.SomeControlThrowable
@@ -735,14 +736,13 @@ object CanHandleErrorSpec extends Properties {
 
   object FutureSpec {
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
     import effectie.instances.future.fxCtor.*
     import effectie.instances.future.canHandleError.*
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanHandleError_Future_handleEitherTNonFatalWithShouldHandleNonFatalWith: Result = {
 

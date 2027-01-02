@@ -2,7 +2,7 @@ package effectie.instances.ce2
 
 import cats.effect.{IO, Timer}
 import cats.syntax.all._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.time.syntax._
 import munit.Assertions
 
@@ -17,7 +17,7 @@ class ClockBasedTimeSourceSpec extends munit.FunSuite with ClockBased with Futur
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   type F[A] = IO[A]
   val F = IO

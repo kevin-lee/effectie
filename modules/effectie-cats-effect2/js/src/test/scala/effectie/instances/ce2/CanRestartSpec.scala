@@ -3,7 +3,7 @@ package effectie.instances.ce2
 import cats.effect.IO
 import cats.syntax.all._
 import effectie.core._
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 
 import munit.Assertions
 
@@ -18,7 +18,7 @@ class CanRestartSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   type F[A] = IO[A]
   val F = IO

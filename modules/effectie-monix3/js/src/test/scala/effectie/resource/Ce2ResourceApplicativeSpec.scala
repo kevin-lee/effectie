@@ -6,7 +6,7 @@ import cats.syntax.all._
 import cats.{Applicative, Eq}
 import effectie.testing.cats.LawsF
 import effectie.testing.cats.LawsF.EqF
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent._
@@ -24,7 +24,7 @@ class Ce2ResourceApplicativeSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   final type F[A] = Task[A]
   final val F = Task // scalafix:ok DisableSyntax.noFinalVal

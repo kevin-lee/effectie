@@ -2,11 +2,10 @@ package effectie.instances.tries
 
 import effectie.core.FromFuture
 import effectie.core.FromFuture.FromFutureToTryTimeout
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import hedgehog._
 import hedgehog.runner._
 
-import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Success, Try}
 
@@ -22,7 +21,7 @@ object fromFutureSpec extends Properties {
   object FutureSpec extends FutureTools {
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    private val waitFor300Millis = WaitFor(300.milliseconds)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     import effectie.instances.tries.fromFuture._
 
@@ -31,7 +30,7 @@ object fromFutureSpec extends Properties {
     } yield {
 
       implicit val timeout: FromFutureToTryTimeout =
-        FromFutureToTryTimeout(waitFor300Millis.waitFor)
+        FromFutureToTryTimeout(waitFor.waitFor)
 
       val expected = a
       lazy val fa  = Future(a)

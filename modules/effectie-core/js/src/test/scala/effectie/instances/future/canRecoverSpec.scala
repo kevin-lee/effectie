@@ -1,7 +1,7 @@
 package effectie.instances.future
 
 import effectie.core.{CanRecover, FxCtor}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 
 import scala.concurrent.ExecutionContext
@@ -14,7 +14,7 @@ class canRecoverSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   /* Future */
 

@@ -1,7 +1,7 @@
 package effectie.instances.future
 
 import effectie.core.{CanCatch, FxCtor}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 
 import hedgehog._
@@ -56,12 +56,11 @@ object canCatchSpec extends Properties {
     import effectie.instances.future.canCatch._
     import effectie.instances.future.fxCtor._
 
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanCatch_Future_catchNonFatalThrowableShouldCatchNonFatal: Result = {
 

@@ -26,7 +26,7 @@ class fxSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   private def assertWithAttempt[A](io: IO[A], expected: Either[Throwable, A]): IO[Unit] = {
     io.attempt.map { actual =>

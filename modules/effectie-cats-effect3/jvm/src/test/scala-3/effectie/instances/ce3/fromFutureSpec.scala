@@ -4,13 +4,13 @@ import cats.effect.*
 import effectie.core.FromFuture
 import effectie.instances.ce3.compat.CatsEffectIoCompatForFuture
 import effectie.instances.ce3.fromFuture.given
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog.*
 import hedgehog.runner.*
 
 import scala.concurrent.*
-import scala.concurrent.duration.*
 
 /** @author Kevin Lee
   * @since 2020-09-22
@@ -30,7 +30,7 @@ object fromFutureSpec extends Properties {
     import compat.ec
 
     testing.IoAppUtils.withNewRuntime { implicit rt =>
-      ConcurrentSupport.runAndShutdown(compat.es, WaitFor(300.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(compat.es, WaitFor(TestTimeouts.MaxWait)) {
         lazy val fa = Future(a)
         val actual  = FromFuture[IO].toEffect(fa).unsafeRunSync()
 

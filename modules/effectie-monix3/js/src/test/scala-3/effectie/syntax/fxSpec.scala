@@ -5,7 +5,7 @@ import effectie.core.{Fx, FxCtor}
 import effectie.instances.monix3.fx._
 import effectie.syntax.fx._
 import effectie.testing.types.SomeThrowableError
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent._
@@ -25,7 +25,7 @@ trait CommonFxSpec {
 
   implicit val scheduler: monix.execution.Scheduler = monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   trait FxCtorClient[F[*]] {
     def eftOf[A](a: A): F[A]

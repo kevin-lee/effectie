@@ -3,13 +3,13 @@ package effectie.instances.future
 import cats._
 import effectie.core.ToFuture
 import effectie.instances.id.toFuture._
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog._
 import hedgehog.runner._
 
 import java.util.concurrent.ExecutorService
-import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
 
 /** @author Kevin Lee
@@ -30,7 +30,7 @@ object toFutureSpec extends Properties {
   )
 
   object FutureSpec {
-    private val waitFor800Millis = WaitFor(800.milliseconds)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     @SuppressWarnings(Array("org.wartremover.warts.IsInstanceOf"))
     def testUnsafeToFuture: Property = for {
@@ -42,12 +42,12 @@ object toFutureSpec extends Properties {
       @SuppressWarnings(Array("org.wartremover.warts.ExplicitImplicitTypes"))
       implicit val ec: ExecutionContext =
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
-      ConcurrentSupport.runAndShutdown(es, waitFor800Millis) {
+      ConcurrentSupport.runAndShutdown(es, waitFor) {
         val fa     = Future(expected)
         import effectie.instances.future.toFuture._
         val future = ToFuture[Future]
         val actual =
-          ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(500.milliseconds))(future.unsafeToFuture(fa))
+          ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(TestTimeouts.MaxWait))(future.unsafeToFuture(fa))
 
         actual ==== expected
       }
@@ -56,7 +56,7 @@ object toFutureSpec extends Properties {
   }
 
   object IdSpec {
-    private val waitFor300Millis = WaitFor(300.milliseconds)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     @SuppressWarnings(Array("org.wartremover.warts.IsInstanceOf"))
     def testUnsafeToFuture: Property = for {
@@ -68,18 +68,18 @@ object toFutureSpec extends Properties {
       @SuppressWarnings(Array("org.wartremover.warts.ExplicitImplicitTypes"))
       implicit val ec =
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
-      ConcurrentSupport.runAndShutdown(es, waitFor300Millis) {
+      ConcurrentSupport.runAndShutdown(es, waitFor) {
         val expected = Future(a)
 
         val future = ToFuture[Id].unsafeToFuture(fa)
-        val actual = ConcurrentSupport.futureToValueAndTerminate(es, waitFor300Millis)(future)
+        val actual = ConcurrentSupport.futureToValueAndTerminate(es, waitFor)(future)
 
         Result.all(
           List(
             Result
               .assert(future.isInstanceOf[Future[Int]]) // scalafix:ok DisableSyntax.isInstanceOf
               .log(s"future is not an instance of Future[Int]. future.getClass: ${future.getClass.toString}"),
-            actual ==== ConcurrentSupport.futureToValueAndTerminate(es, waitFor300Millis)(expected),
+            actual ==== ConcurrentSupport.futureToValueAndTerminate(es, waitFor)(expected),
             actual ==== a,
           )
         )

@@ -1,7 +1,7 @@
 package effectie.instances.future
 
 import effectie.core.{CanHandleError, FxCtor}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 import hedgehog._
 import hedgehog.runner._
@@ -92,12 +92,11 @@ object canHandleErrorSpec extends Properties {
     import effectie.instances.future.canHandleError._
     import effectie.instances.future.fxCtor._
 
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanHandleError_Future_handleNonFatalWithShouldHandleNonFatalWith: Result = {
 

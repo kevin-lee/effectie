@@ -2,6 +2,7 @@ package effectie.instances.monix3
 
 import cats.*
 import cats.data.EitherT
+import effectie.testing.TestTimeouts
 
 import cats.instances.all.*
 import cats.syntax.all.*
@@ -815,7 +816,6 @@ object CanRecoverSpec extends Properties {
 
   object FutureSpec {
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
     import scala.util.control.NonFatal
     import effectie.instances.future.fxCtor.*
@@ -823,7 +823,7 @@ object CanRecoverSpec extends Properties {
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanRecover_Future_recoverEitherTFromNonFatalWithShouldRecoverFromNonFatal: Result = {
 

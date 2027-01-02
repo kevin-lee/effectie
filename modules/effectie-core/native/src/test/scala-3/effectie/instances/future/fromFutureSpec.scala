@@ -1,13 +1,13 @@
 package effectie.instances.future
 
 import effectie.core.FromFuture
+import effectie.testing.TestTimeouts
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
 import hedgehog.*
 import hedgehog.runner.*
 
 import java.util.concurrent.ExecutorService
-import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 /** @author Kevin Lee
@@ -23,6 +23,8 @@ object fromFutureSpec extends Properties {
   object FutureSpec {
     import effectie.instances.future.fromFuture._
 
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
+
     def testToEffect: Property = for {
       a <- Gen.int(Range.linear(Int.MinValue, Int.MaxValue)).log("a")
     } yield {
@@ -30,10 +32,10 @@ object fromFutureSpec extends Properties {
       given ec: ExecutionContext =
         ConcurrentSupport.newExecutionContextWithLogger(es, ErrorLogger.printlnExecutionContextErrorLogger)
 
-      ConcurrentSupport.runAndShutdown(es, WaitFor(300.milliseconds)) {
+      ConcurrentSupport.runAndShutdown(es, waitFor) {
         lazy val fa = Future(a)
         val actual  =
-          ConcurrentSupport.futureToValueAndTerminate(es, WaitFor(300.milliseconds))(FromFuture[Future].toEffect(fa))
+          ConcurrentSupport.futureToValueAndTerminate(es, waitFor)(FromFuture[Future].toEffect(fa))
 
         actual ==== a
       }

@@ -4,7 +4,7 @@ import cats.data.EitherT
 import cats.syntax.all._
 import effectie.core._
 import effectie.syntax.all._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 import munit.Assertions
 
@@ -21,7 +21,7 @@ trait CommonFxFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   def throwThrowable[A](throwable: => Throwable): A =
     throw throwable // scalafix:ok DisableSyntax.throw
@@ -31,7 +31,7 @@ trait CommonFxFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val futureFx: Fx[Future] = effectie.instances.future.fx.futureFx
 
-  val waitFor = WaitFor(1.second)
+  val waitFor = WaitFor(TestTimeouts.MaxWait)
 
 }
 

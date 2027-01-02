@@ -2,6 +2,7 @@ package effectie.instances.monix3
 
 import cats.*
 import cats.data.EitherT
+import effectie.testing.TestTimeouts
 
 import cats.instances.all.*
 import cats.syntax.all.*
@@ -736,14 +737,13 @@ object CanHandleErrorSpec extends Properties {
 
   object FutureSpec {
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
     import effectie.instances.future.fxCtor.*
     import effectie.instances.future.canHandleError.*
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanHandleError_Future_handleEitherTNonFatalWithShouldHandleNonFatalWith: Result = {
 

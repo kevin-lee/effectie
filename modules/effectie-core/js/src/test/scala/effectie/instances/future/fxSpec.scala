@@ -4,7 +4,7 @@ import cats.Monad
 import cats.syntax.all._
 import effectie.core.Fx
 import effectie.specs.MonadSpec4Js
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.cats.LawsF.EqF
 //import effectie.testing.cats.MonadSpec
 import effectie.instances.future.fx.futureFx
@@ -22,7 +22,7 @@ class fxSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   /* Future */
 
@@ -314,7 +314,7 @@ class fxSpec extends munit.FunSuite with FutureTools {
 
 //    implicit def futureEqual[A](implicit EQ: Eq[A]): Eq[Future[A]] = new Eq[Future[A]] {
 //      override def eqv(x: Future[A], y: Future[A]): Boolean =
-//        futureToValue(x.flatMap(a => y.map(b => EQ.eqv(a, b))), WaitFor(1.second))
+//        futureToValue(x.flatMap(a => y.map(b => EQ.eqv(a, b))), WaitFor(TestTimeouts.MaxWait))
 //    }
 
   implicit def eqF[F[*]: Monad]: EqF[F, Int] =

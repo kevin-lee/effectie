@@ -2,7 +2,7 @@ package effectie.instances.monix3
 
 import cats.syntax.all._
 import effectie.specs.fxCtorSpec.FxCtorSpecs4Js
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import fxCtor.taskFxCtor
 import munit.Assertions
 
@@ -20,7 +20,7 @@ class fxCtorSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   private def assertWithAttempt[A](io: Task[A], expected: Either[Throwable, A]): Task[Unit] = {
     io.attempt.map { actual =>

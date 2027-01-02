@@ -8,6 +8,7 @@ import effectie.core.Fx
 import effectie.instances.ce3.fx._
 import effectie.syntax.error._
 import effectie.syntax.fx._
+import effectie.testing.TestTimeouts
 import effectie.testing.types.SomeError
 import extras.concurrent.testing.ConcurrentSupport
 import extras.concurrent.testing.types.{ErrorLogger, WaitFor}
@@ -330,12 +331,11 @@ object CanCatchSyntaxSpec {
     import effectie.instances.future.fx._
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanCatch_Future_catchNonFatalThrowableShouldCatchNonFatal: Result = {
 
@@ -1156,12 +1156,11 @@ object CanHandleErrorSyntaxSpec {
     import effectie.instances.future.fx._
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanHandleError_Future_handleNonFatalWithShouldHandleNonFatalWith: Result = {
 
@@ -2274,13 +2273,12 @@ object CanRecoverSyntaxSpec {
     import effectie.instances.future.fx._
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
     import scala.util.control.NonFatal
 
     private implicit val errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanRecover_Future_recoverFromNonFatalWithShouldRecoverFromNonFatal: Result = {
 

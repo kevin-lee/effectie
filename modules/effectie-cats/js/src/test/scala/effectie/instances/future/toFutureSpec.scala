@@ -3,7 +3,7 @@ package effectie.instances.future
 import cats._
 import effectie.core.ToFuture
 import effectie.instances.id.toFuture._
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent.duration._
@@ -16,7 +16,7 @@ class toFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   test("test ToFuture[Future].unsafeToFuture") {
     val a = RandomGens.genRandomInt()

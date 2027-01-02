@@ -30,7 +30,7 @@ class fxSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   private def assertWithAttempt[A](io: Task[A], expected: Either[Throwable, A]): Task[Unit] = {
     io.attempt.map { actual =>

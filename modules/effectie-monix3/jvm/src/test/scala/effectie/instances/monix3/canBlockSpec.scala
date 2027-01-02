@@ -2,6 +2,7 @@ package effectie.instances.monix3
 
 import cats.effect.{Blocker, ContextShift}
 import effectie.core.CanBlock
+import effectie.testing.TestTimeouts
 import hedgehog._
 import hedgehog.runner._
 import monix.eval.Task
@@ -9,7 +10,6 @@ import monix.execution.Scheduler
 
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.{Executors, ThreadFactory}
-import scala.concurrent.duration._
 import scala.concurrent.Await
 
 /** @author Kevin Lee
@@ -29,7 +29,7 @@ object canBlockSpec extends Properties {
   private val ComputePrefix  = "effectie-test-compute-"
   private val BlockingPrefix = "effectie-test-blocking-"
 
-  private val WaitFor = 10.seconds
+  private val WaitFor = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A =

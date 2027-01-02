@@ -8,7 +8,7 @@ import effectie.SomeControlThrowable
 import effectie.core._
 import effectie.syntax.error._
 import effectie.syntax.fx._
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 import fxCtor.taskFxCtor
 import munit.Assertions
@@ -28,7 +28,7 @@ class canHandleErrorSpec extends munit.FunSuite with FutureTools {
 
   import monix.execution.Scheduler.Implicits.global
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   @SuppressWarnings(Array("org.wartremover.warts.Throw"))
   def throwThrowable[A](throwable: => Throwable): A = throw throwable // scalafix:ok DisableSyntax.throw

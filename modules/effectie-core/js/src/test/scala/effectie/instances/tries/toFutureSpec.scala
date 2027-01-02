@@ -1,7 +1,7 @@
 package effectie.instances.tries
 
 import effectie.core.ToFuture
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 
 import scala.concurrent.duration._
 import scala.concurrent.ExecutionContext
@@ -15,7 +15,7 @@ class toFutureSpec extends munit.FunSuite with FutureTools {
 
   import effectie.instances.tries.toFuture._
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   test("test ToFuture[Try].unsafeToFuture") {
 

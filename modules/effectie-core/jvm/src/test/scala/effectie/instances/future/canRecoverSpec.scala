@@ -1,7 +1,7 @@
 package effectie.instances.future
 
 import effectie.core.{CanRecover, FxCtor}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.testing.types.SomeError
 
 import hedgehog._
@@ -93,13 +93,12 @@ object canRecoverSpec extends Properties {
     import effectie.instances.future.canRecover._
     import effectie.instances.future.fxCtor._
 
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
     import scala.util.control.NonFatal
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testCanRecover_Future_recoverFromNonFatalWithShouldRecoverFromNonFatal: Result = {
 

@@ -6,6 +6,7 @@ import cats.effect.IO
 import effectie.core.{Fx, FxCtor}
 import effectie.instances.ce3.fx.given
 import effectie.syntax.fx.*
+import effectie.testing.TestTimeouts
 import effectie.testing.tools.expectThrowable
 import effectie.testing.types.SomeThrowableError
 import extras.concurrent.testing.ConcurrentSupport
@@ -330,12 +331,11 @@ object fxSpec extends Properties {
     import effectie.instances.future.fx.*
 
     import java.util.concurrent.{ExecutorService, Executors}
-    import scala.concurrent.duration.*
     import scala.concurrent.{ExecutionContext, Future}
 
     private given errorLogger: ErrorLogger[Throwable] = ErrorLogger.printlnDefaultErrorLogger
 
-    private val waitFor = WaitFor(1.second)
+    private val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testAll: Property = for {
       before <- Gen.int(Range.linear(Int.MinValue, Int.MaxValue)).log("before")

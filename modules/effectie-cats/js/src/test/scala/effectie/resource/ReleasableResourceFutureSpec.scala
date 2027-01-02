@@ -2,7 +2,7 @@ package effectie.resource
 
 import effectie.resource.data.TestErrors.TestException
 import effectie.resource.data.{TestResource, TestResourceNoAutoClose, TestableResource}
-import effectie.testing.FutureTools
+import effectie.testing.{FutureTools, TestTimeouts}
 import munit.Assertions
 
 import scala.concurrent.duration._
@@ -17,7 +17,7 @@ class ReleasableResourceFutureSpec extends munit.FunSuite with FutureTools {
 
   implicit val ec: ExecutionContext = globalExecutionContext
 
-  override val munitTimeout: FiniteDuration = 200.milliseconds
+  override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
   test("test ReleasableResource[Future] laziness: construction does not acquire, each use re-acquires") {
     var acquireCount = 0 // scalafix:ok DisableSyntax.var

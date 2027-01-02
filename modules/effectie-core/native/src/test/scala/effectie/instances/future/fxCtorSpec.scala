@@ -2,7 +2,7 @@ package effectie.instances.future
 
 import cats.syntax.all._
 import effectie.core.FxCtor
-import effectie.testing.{FutureTools, tools}
+import effectie.testing.{FutureTools, TestTimeouts, tools}
 import effectie.testing.types.SomeThrowableError
 
 import hedgehog._
@@ -42,12 +42,11 @@ object fxCtorSpec extends Properties {
   object FutureSpec extends FutureTools {
     import effectie.instances.future.fxCtor._
 
-    import scala.concurrent.duration._
     import scala.concurrent.{ExecutionContext, Future}
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    val waitFor = WaitFor(1.second)
+    val waitFor = WaitFor(TestTimeouts.MaxWait)
 
     def testEffectOf: Property = for {
       before <- Gen.int(Range.linear(Int.MinValue, Int.MaxValue)).log("before")

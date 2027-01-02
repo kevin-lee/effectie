@@ -5,7 +5,7 @@ import effectie.core.{Fx, FxCtor}
 import effectie.instances.ce3.fx.ioFx
 import effectie.syntax.fx._
 import effectie.testing.types.SomeThrowableError
-import effectie.testing.{FutureTools, RandomGens}
+import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import munit.Assertions
 
 import scala.util.control.NonFatal
@@ -366,7 +366,7 @@ object fxSpec {
 
     implicit val ec: ExecutionContext = globalExecutionContext
 
-    override val munitTimeout: FiniteDuration = 200.milliseconds
+    override val munitTimeout: FiniteDuration = TestTimeouts.MaxWait
 
     test("test fx.{effectOf, pureOf, unitOf} for Future") {
       val before = RandomGens.genRandomIntWithMinMax(Int.MinValue, Int.MaxValue)
