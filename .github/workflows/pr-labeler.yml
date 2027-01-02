@@ -14,6 +14,7 @@ jobs:
     # So skip fork PRs instead of failing on them.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       # issues: write lets the action create a label that does not exist yet, for example publish-docs or release.

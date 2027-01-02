@@ -27,6 +27,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       matrix:
@@ -44,7 +45,16 @@ jobs:
         with:
           java-version: ${{ matrix.scala.java-version }}
           distribution: ${{ matrix.scala.java-distribution }}
-          cache: sbt
+      - name: Cache sbt dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-${{ runner.os }}-${{ runner.arch }}-manual-${{ matrix.scala.version }}-${{ hashFiles('**/*.sbt', '**/project/build.properties', '**/project/**.scala') }}
+          restore-keys: |
+            sbt-${{ runner.os }}-${{ runner.arch }}-manual-${{ matrix.scala.version }}-
       - uses: sbt/setup-sbt@v1
 
       - name: "Build All for ${{ matrix.scala.name }} - ${{ matrix.scala.version }} - ${{ github.run_number }}"
@@ -60,4 +70,4 @@ jobs:
           echo "RUN_NUMBER=${RUN_NUMBER}"
           echo "Push #${PUSH_NUMBER}"
           java -version
-          .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }}
+          .github/workflows/run-with-thread-dumps.sh "600 780" .github/workflows/sbt-build-all.sh ${{ matrix.scala.version }}

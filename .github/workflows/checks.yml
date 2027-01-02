@@ -3,11 +3,17 @@ name: Check-All
 on:
   push:
     branches:
-      - "**"
+      - main
 
   pull_request:
     branches:
       - main
+
+concurrency:
+  # A new push to a PR cancels the outdated run of the same PR.
+  # Each run on main has its own group, so nothing cancels it.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ jobs:
 
   build-and-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     strategy:
       matrix:
@@ -33,7 +40,16 @@ jobs:
         with:
           java-version: ${{ matrix.scala.java-version }}
           distribution: ${{ matrix.scala.java-distribution }}
-          cache: sbt
+      - name: Cache sbt dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.ivy2/cache
+            ~/.sbt
+          key: sbt-${{ runner.os }}-${{ runner.arch }}-checks-${{ matrix.scala.version }}-${{ hashFiles('**/*.sbt', '**/project/build.properties', '**/project/**.scala') }}
+          restore-keys: |
+            sbt-${{ runner.os }}-${{ runner.arch }}-checks-${{ matrix.scala.version }}-
       - uses: sbt/setup-sbt@v1
 
       - name: "[Push] Build All for ${{ matrix.scala.name }} v${{ matrix.scala.version }} - ${{ github.run_number }}"
@@ -53,7 +69,8 @@ jobs:
           java -version
           echo "JVM_OPTS=${JVM_OPTS}"
           echo "SBT_OPTS=${SBT_OPTS}"
-          sbt \
+          .github/workflows/run-with-thread-dumps.sh "300 480" \
+            sbt \
             ++${{ matrix.scala.version }} \
             "scalafixAll --check" \
             scalafmtCheckAll
@@ -74,7 +91,8 @@ jobs:
           java -version
           echo "JVM_OPTS=${JVM_OPTS}"
           echo "SBT_OPTS=${SBT_OPTS}"
-          sbt \
+          .github/workflows/run-with-thread-dumps.sh "300 480" \
+            sbt \
             ++${{ matrix.scala.version }} \
             "scalafixAll --check" \
             scalafmtCheckAll
