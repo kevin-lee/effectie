@@ -1,7 +1,8 @@
 package effectie.instances.ce2
 
-import cats.effect.{IO, Timer}
-import cats.syntax.all._
+import cats.Monad
+import cats.effect.concurrent.Ref
+import cats.effect.{Clock, IO, Timer}
 import effectie.testing.{FutureTools, TestTimeouts}
 import effectie.time.syntax._
 import munit.Assertions
@@ -145,44 +146,30 @@ class ClockBasedTimeSourceSpec extends munit.FunSuite with ClockBased with Futur
 
   }
 
-  test("ClockBasedTimeSource[F].timeSpent should return the time spent") {
-    val waitFor = 700.milliseconds
-    val diff    = 180.milliseconds
+  /* The test moves this clock forward, so a slow machine cannot change the result. */
+  private def controlledClock(nanos: Ref[F, Long]): Clock[F] = new Clock[F] {
+    override def realTime(unit: TimeUnit): F[Long] = F.pure(0L)
 
-    val timeSource = ClockBasedTimeSource[F]
+    override def monotonic(unit: TimeUnit): F[Long] = nanos.get.map(unit.convert(_, NANOSECONDS))
+  }
+
+  private def controlledTimeSource(nanos: Ref[F, Long]): ClockBasedTimeSource[F] =
+    ClockBasedTimeSource[F](controlledClock(nanos), Monad[F])
+
+  test("ClockBasedTimeSource[F].timeSpent should return the time spent") {
+    val startNanos   = 123456789L
+    val elapsedNanos = 700000001L
 
     (for {
-      resultAndTimeSpent <- timeSource.timeSpent {
-                              F.sleep(waitFor) *>
+      nanos              <- Ref.of[F, Long](startNanos)
+      resultAndTimeSpent <- controlledTimeSource(nanos).timeSpent {
+                              nanos.update(_ + elapsedNanos) *>
                                 F.pure("Done")
                             }
       (result, timeSpent) = resultAndTimeSpent
-      _ <- F.delay(
-             println(
-               show"""         >>> =================================
-                     |         >>> ClockBasedTimeSource[F].timeSpent
-                     |         >>> ---------------------------------
-                     |         >>>   waitFor: $waitFor
-                     |         >>> timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                     |         >>>      diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                     |         >>>
-                     |""".stripMargin
-             )
-           )
     } yield {
       Assertions.assertEquals(result, "Done")
-      Assertions.assert(
-        timeSpent.timeSpent.isWithIn(waitFor +- diff),
-        show""">>> timeSpent (${timeSpent.timeSpent.toMillis} milliseconds) should be
-              |    within ${waitFor - diff} to ${waitFor + diff}.
-              |--- diff test log ---
-              |>         actual: ${timeSpent.timeSpent.toMillis.show} milliseconds
-              |> expected range: ${(waitFor - diff).show} to ${(waitFor + diff).show}
-              |>        waitFor: ${waitFor.show}
-              |>  expected diff: +- ${diff.show})
-              |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis.show} milliseconds
-              |""".stripMargin,
-      )
+      Assertions.assertEquals(timeSpent.timeSpent, elapsedNanos.nanoseconds)
     }).unsafeToFuture()
   }
 

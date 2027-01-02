@@ -1,12 +1,14 @@
 package effectie.time
 
-import cats.effect.{IO, Timer}
+import cats.effect.IO
+import cats.effect.concurrent.Ref
 import cats.syntax.all._
 import effectie.syntax.all._
 import effectie.testing.{FutureTools, RandomGens, TestTimeouts}
 import effectie.time.syntax._
 import munit.Assertions
 
+import java.time.Instant
 import scala.concurrent._
 import scala.concurrent.duration._
 
@@ -23,8 +25,6 @@ class syntaxSpec extends munit.FunSuite with FutureTools {
 
   type F[A] = IO[A]
   val F = IO
-
-  implicit val timer: Timer[F] = F.timer(globalExecutionContext)
 
   test("test FiniteDuration +- FiniteDuration to create ApproxFiniteDuration") {
     val tolerance = RandomGens.genRandomIntWithMinMax(0, Int.MaxValue >> 1)
@@ -79,51 +79,24 @@ class syntaxSpec extends munit.FunSuite with FutureTools {
     }
   }
 
+  /* The test moves the clock forward, so a slow machine cannot change the result. */
+  private def controlledTimeSource(clock: Ref[F, Long]): TimeSource[F] =
+    TimeSource.withSources[F]("Test", pureOf(Instant.EPOCH), clock.get)
+
   test("test F[A].withTimeSpent") {
-
-    val waitFor = RandomGens.genRandomIntWithMinMax(200, 700).milliseconds
-    val diff    = 180.milliseconds
-
-    val approx = waitFor +- diff
-
-    implicit val timeSource: TimeSource[F] = TimeSource.default[F]("Test")
+    val startNanos   = RandomGens.genRandomIntWithMinMax(0, Int.MaxValue).toLong
+    val elapsedNanos = RandomGens.genRandomIntWithMinMax(1, Int.MaxValue).toLong
 
     (for {
-      _                  <- F.sleep(500.milliseconds) // warm up
+      clock              <- Ref.of[F, Long](startNanos)
       resultAndTimeSpent <- {
-                              F.sleep(waitFor) *>
+                              clock.update(_ + elapsedNanos) *>
                                 pureOf("Done")
-                            }.withTimeSpent
+                            }.withTimeSpent(controlledTimeSource(clock))
       (result, timeSpent) = resultAndTimeSpent
-      _ <- effectOf(
-             println(
-               show"""    >>> ===================================
-                     |    >>> TimeSource.default[F].withTimeSpent
-                     |    >>> -----------------------------------
-                     |    >>>        waitFor: $waitFor
-                     |    >>>      timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                     |    >>>           diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                     |    >>> expected range: $approx
-                     |    >>>
-                     |""".stripMargin
-             )
-           )
     } yield {
       Assertions.assertEquals(result, "Done")
-
-      Assertions.assert(
-        timeSpent.timeSpent.isWithIn(approx),
-        show"""> ===================
-              |  timeSpent (${timeSpent.timeSpent.toMillis} milliseconds) should be within $approx.
-              |  -------------------
-              |--- diff test log ---
-              |>         actual: ${timeSpent.timeSpent.toMillis} milliseconds
-              |> expected range: $approx
-              |>        waitFor: $waitFor
-              |>  expected diff: +- $diff)
-              |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-              |""".stripMargin,
-      )
+      Assertions.assertEquals(timeSpent.timeSpent, elapsedNanos.nanoseconds)
     }).unsafeToFuture()
   }
 

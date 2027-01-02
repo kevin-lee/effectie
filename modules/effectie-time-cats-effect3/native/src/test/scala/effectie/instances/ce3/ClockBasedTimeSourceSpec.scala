@@ -1,7 +1,7 @@
 package effectie.instances.ce3
 
-import cats.effect.{Clock, IO}
-import cats.syntax.all._
+import cats.effect.{Clock, IO, Ref}
+import cats.{Applicative, Monad}
 import effectie.time.syntax._
 import hedgehog._
 import hedgehog.runner._
@@ -38,7 +38,7 @@ object ClockBasedTimeSourceSpec extends Properties with ClockBased {
       "ClockBasedTimeSource[F].monotonicTo(NANOSECONDS) should return the System.nanoTime() in nanoseconds",
       testMonotonicNanoseconds,
     ),
-    property("ClockBasedTimeSource[F].timeSpent should return the time spent", testTimeSpent).withTests(count = 5),
+    property("ClockBasedTimeSource[F].timeSpent should return the time spent", testTimeSpent),
   )
 
   import cats.effect.unsafe.implicits.global
@@ -172,55 +172,36 @@ object ClockBasedTimeSourceSpec extends Properties with ClockBased {
 
   }
 
-  def testTimeSpent: Property = {
-    for {
-      waitFor <- Gen.int(Range.linear(200, 700)).map(_.milliseconds).log("waitFor")
-      diff    <- Gen.constant(180.milliseconds).log("diff")
-    } yield {
-      val timeSource = ClockBasedTimeSource[F]
+  /* The test moves this clock forward, so a slow machine cannot change the result. */
+  private def controlledClock(nanos: Ref[F, Long]): Clock[F] = new Clock[F] {
+    override def applicative: Applicative[F] = Applicative[F]
 
+    override def realTime: F[FiniteDuration] = F.pure(Duration.Zero)
+
+    override def monotonic: F[FiniteDuration] = nanos.get.map(_.nanoseconds)
+  }
+
+  private def controlledTimeSource(nanos: Ref[F, Long]): ClockBasedTimeSource[F] =
+    ClockBasedTimeSource[F](controlledClock(nanos), Monad[F])
+
+  def testTimeSpent: Property =
+    for {
+      startNanos   <- Gen.long(Range.linear(0L, 1000000000000L)).log("startNanos")
+      elapsedNanos <- Gen.long(Range.linear(1L, 1000000000000L)).log("elapsedNanos")
+    } yield {
       (for {
-        resultAndTimeSpent <- timeSource.timeSpent {
-                                F.sleep(waitFor) *>
+        nanos              <- Ref.of[F, Long](startNanos)
+        resultAndTimeSpent <- controlledTimeSource(nanos).timeSpent {
+                                nanos.update(_ + elapsedNanos) *>
                                   F.pure("Done")
                               }
         (result, timeSpent) = resultAndTimeSpent
-        _ <- F.delay(
-               println(
-                 show"""         >>> =================================
-                       |         >>> ClockBasedTimeSource[F].timeSpent
-                       |         >>> ---------------------------------
-                       |         >>>   waitFor: $waitFor
-                       |         >>> timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                       |         >>>      diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                       |         >>>
-                       |""".stripMargin
-               )
-             )
-      } yield {
-        Result.all(
-          List(
-            result ==== "Done",
-            Result
-              .diffNamed(
-                s"timeSpent (${timeSpent.timeSpent.toMillis.show} milliseconds) should be " +
-                  s"within ${(waitFor - diff).show} to ${(waitFor + diff).show}.",
-                timeSpent,
-                (waitFor +- diff),
-              )(_.timeSpent.isWithIn(_))
-              .log(
-                s"""--- diff test log ---
-                   |>         actual: ${timeSpent.timeSpent.toMillis.show} milliseconds
-                   |> expected range: ${(waitFor - diff).show} to ${(waitFor + diff).show}
-                   |>        waitFor: ${waitFor.show}
-                   |>  expected diff: +- ${diff.show})
-                   |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis.show} milliseconds
-                   |""".stripMargin
-              ),
-          )
+      } yield Result.all(
+        List(
+          result ==== "Done",
+          timeSpent.timeSpent ==== elapsedNanos.nanoseconds,
         )
-      }).unsafeRunSync()
+      )).unsafeRunSync()
     }
-  }
 
 }

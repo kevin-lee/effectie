@@ -1,7 +1,8 @@
 package effectie.instances.ce2
 
-import cats.effect.{IO, Timer}
-import cats.syntax.all._
+import cats.Monad
+import cats.effect.concurrent.Ref
+import cats.effect.{Clock, IO, Timer}
 import effectie.time.syntax._
 import hedgehog._
 import hedgehog.runner._
@@ -40,7 +41,7 @@ object ClockBasedTimeSourceSpec extends Properties with ClockBased {
       "ClockBasedTimeSource[F].monotonicTo(NANOSECONDS) should return the System.nanoTime() in nanoseconds",
       testMonotonicNanoseconds,
     ),
-    property("ClockBasedTimeSource[F].timeSpent should return the time spent", testTimeSpent).withTests(count = 5),
+    property("ClockBasedTimeSource[F].timeSpent should return the time spent", testTimeSpent),
   )
 
   def testCurrentTime: Result = {
@@ -162,55 +163,34 @@ object ClockBasedTimeSourceSpec extends Properties with ClockBased {
       .unsafeRunSync()
   }
 
+  /* The test moves this clock forward, so a slow machine cannot change the result. */
+  private def controlledClock(nanos: Ref[F, Long]): Clock[F] = new Clock[F] {
+    override def realTime(unit: TimeUnit): F[Long] = F.pure(0L)
+
+    override def monotonic(unit: TimeUnit): F[Long] = nanos.get.map(unit.convert(_, NANOSECONDS))
+  }
+
+  private def controlledTimeSource(nanos: Ref[F, Long]): ClockBasedTimeSource[F] =
+    ClockBasedTimeSource[F](controlledClock(nanos), Monad[F])
+
   def testTimeSpent: Property =
     for {
-      waitFor <- Gen.int(Range.linear(200, 700)).map(_.milliseconds).log("waitFor")
-      diff    <- Gen.constant(180.milliseconds).log("diff")
+      startNanos   <- Gen.long(Range.linear(0L, 1000000000000L)).log("startNanos")
+      elapsedNanos <- Gen.long(Range.linear(1L, 1000000000000L)).log("elapsedNanos")
     } yield {
-      val timeSource = ClockBasedTimeSource[F]
-
-      for {
-        resultAndTimeSpent <- timeSource.timeSpent {
-                                F.sleep(waitFor) *>
+      (for {
+        nanos              <- Ref.of[F, Long](startNanos)
+        resultAndTimeSpent <- controlledTimeSource(nanos).timeSpent {
+                                nanos.update(_ + elapsedNanos) *>
                                   F.pure("Done")
                               }
         (result, timeSpent) = resultAndTimeSpent
-        _ <- F.delay(
-               println(
-                 show"""         >>> =================================
-                       |         >>> ClockBasedTimeSource[F].timeSpent
-                       |         >>> ---------------------------------
-                       |         >>>   waitFor: $waitFor
-                       |         >>> timeSpent: ${timeSpent.timeSpent.toMillis} milliseconds
-                       |         >>>      diff: ${(timeSpent.timeSpent - waitFor).toMillis} milliseconds
-                       |         >>>
-                       |""".stripMargin
-               )
-             )
-      } yield {
-        Result.all(
-          List(
-            result ==== "Done",
-            Result
-              .diffNamed(
-                s"timeSpent (${timeSpent.timeSpent.toMillis.show} milliseconds) should be " +
-                  s"within ${(waitFor - diff).show} to ${(waitFor + diff).show}.",
-                timeSpent,
-                (waitFor +- diff),
-              )(_.timeSpent.isWithIn(_))
-              .log(
-                s"""--- diff test log ---
-                   |>         actual: ${timeSpent.timeSpent.toMillis.show} milliseconds
-                   |> expected range: ${(waitFor - diff).show} to ${(waitFor + diff).show}
-                   |>        waitFor: ${waitFor.show}
-                   |>  expected diff: +- ${diff.show})
-                   |>    actual diff: ${(timeSpent.timeSpent - waitFor).toMillis.show} milliseconds
-                   |""".stripMargin
-              ),
-          )
+      } yield Result.all(
+        List(
+          result ==== "Done",
+          timeSpent.timeSpent ==== elapsedNanos.nanoseconds,
         )
-      }
+      )).unsafeRunSync()
     }
-      .unsafeRunSync()
 
 }
